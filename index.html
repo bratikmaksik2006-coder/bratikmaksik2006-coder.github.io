@@ -74,6 +74,9 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(8,8,10,.
 nav button{flex:1;padding:10px 0 9px;font-size:11px;color:var(--hint);display:flex;flex-direction:column;align-items:center;gap:3px}
 nav button.on{color:var(--pink)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--pink);color:#fff;font-weight:600;padding:10px 18px;border-radius:999px;font-size:14px;z-index:9}
+.old{color:var(--hint);text-decoration:line-through;font-weight:500;margin-right:6px}
+.tag{display:inline-block;background:rgba(255,61,143,.15);color:var(--pink);border-radius:14px;padding:7px 13px;font-size:13px;font-weight:600;margin-top:10px}
+.fld{width:100%;background:var(--chip);border-radius:14px;padding:13px 16px}
 </style>
 </head>
 <body>
@@ -110,10 +113,13 @@ nav button.on{color:var(--pink)}
 const SHOP = "Akva_shop";         // Название вашего магазина (показывается розовым сверху)
 const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
+const BOT = "akva_shop_bot";      // Username бота без @
+const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
+const BULK_QTY = 3;              // От скольки банок действует цена bulk (у товара поле bulk)
 // Товары: cat = fruit | sweet | tobacco | menthol; brand - необязательно
 const PRODUCTS = [
-  {id:1, name:"Strawberry Banana", brand:"ELFLIQ", cat:"fruit", icon:"🍓", sizes:[{ml:30,price:45}], strengths:[50]},
-  {id:2, name:"Cherry",            brand:"ELFLIQ", cat:"fruit", icon:"🍒", sizes:[{ml:30,price:45}], strengths:[50]}
+  {id:1, name:"Strawberry Banana", brand:"ELFLIQ", cat:"fruit", icon:"🍓", sizes:[{ml:30,price:45}], strengths:[50], bulk:44},
+  {id:2, name:"Cherry",            brand:"ELFLIQ", cat:"fruit", icon:"🍒", sizes:[{ml:30,price:45}], strengths:[50], bulk:44}
 ];
 // Фото лежит рядом с index.html и называется "бренд-название.jpg": маленькие буквы, пробел -> "-" (ELFLIQ Cherry -> elfliq-cherry.jpg)
 PRODUCTS.forEach(p => { p.img = p.img || ((p.brand ? p.brand + " " : "") + p.name).toLowerCase().replace(/ /g, "-") + ".jpg"; });
@@ -126,13 +132,23 @@ pl:{ageQ:"Czy masz ukończone 18 lat?",ageT:"Sklep jest dostępny tylko dla osó
 en:{ageQ:"Are you 18 or older?",ageT:"This shop is for adults only.",yes:"Yes, I'm 18+",no:"No",denied:"Access denied. This app is for 18+ only.",home:"Home",catalog:"Catalog",cart:"Cart",profile:"Profile",all:"All",fruit:"Fruit",sweet:"Dessert",tobacco:"Tobacco",menthol:"Menthol",strength:"Nicotine, mg/ml",size:"Size",add:"Add to cart",added:"Added",empty:"Your cart is empty",emptyH:"Pick something from the catalog.",total:"Total",checkout:"Place order",lang:"Language",orders:"My orders",noOrders:"No orders yet.",from:"from",age:"Age 18+ confirmed",user:"Guest",heroH:"Flavors you'll remember",heroT:"Vape liquids. Pick a flavor and strength.",popular:"Popular",search:"Search",stock:"In stock",none:"Nothing found"}
 };
 
+Object.assign(T.ru, {bulkNote:"От {q} шт — {p} zł за банку",bulkHint:"Добавьте ещё {n} шт — и цена станет {p} zł за банку",fName:"Имя и фамилия",fPhone:"Телефон",fDelivery:"Доставка",fAddress:"Адрес или пачкомат",fPay:"Оплата",fNote:"Комментарий (необязательно)",send:"Отправить заказ",fill:"Заполните имя, телефон и адрес",d_inpost:"InPost Paczkomat",d_courier:"Курьер",d_pickup:"Самовывоз",p_cod:"При получении",p_blik:"BLIK",p_transfer:"Перевод",oTitle:"Новый заказ",oName:"Имя",oPhone:"Телефон",oDelivery:"Доставка",oAddress:"Адрес",oPay:"Оплата",oNote:"Комментарий",oBulk:"Цена за банку от {q} шт.",oTotal:"Итого",oMl:"мл",oMg:"мг/мл"});
+Object.assign(T.uk, {bulkNote:"Від {q} шт — {p} zł за банку",bulkHint:"Додайте ще {n} шт — і ціна стане {p} zł за банку",fName:"Ім'я та прізвище",fPhone:"Телефон",fDelivery:"Доставка",fAddress:"Адреса або поштомат",fPay:"Оплата",fNote:"Коментар (необов'язково)",send:"Надіслати замовлення",fill:"Заповніть ім'я, телефон і адресу",d_inpost:"InPost Paczkomat",d_courier:"Кур'єр",d_pickup:"Самовивіз",p_cod:"При отриманні",p_blik:"BLIK",p_transfer:"Переказ",oTitle:"Нове замовлення",oName:"Ім'я",oPhone:"Телефон",oDelivery:"Доставка",oAddress:"Адреса",oPay:"Оплата",oNote:"Коментар",oBulk:"Ціна за банку від {q} шт.",oTotal:"Разом",oMl:"мл",oMg:"мг/мл"});
+Object.assign(T.pl, {bulkNote:"Od {q} szt. — {p} zł za sztukę",bulkHint:"Dodaj jeszcze {n} szt. — cena spadnie do {p} zł za sztukę",fName:"Imię i nazwisko",fPhone:"Telefon",fDelivery:"Dostawa",fAddress:"Adres lub paczkomat",fPay:"Płatność",fNote:"Komentarz (opcjonalnie)",send:"Wyślij zamówienie",fill:"Uzupełnij imię, telefon i adres",d_inpost:"InPost Paczkomat",d_courier:"Kurier",d_pickup:"Odbiór osobisty",p_cod:"Przy odbiorze",p_blik:"BLIK",p_transfer:"Przelew",oTitle:"Nowe zamówienie",oName:"Imię",oPhone:"Telefon",oDelivery:"Dostawa",oAddress:"Adres",oPay:"Płatność",oNote:"Komentarz",oBulk:"Cena za sztukę od {q} szt.",oTotal:"Razem",oMl:"ml",oMg:"mg/ml"});
+Object.assign(T.en, {bulkNote:"{q}+ pcs — {p} zł each",bulkHint:"Add {n} more — price drops to {p} zł each",fName:"Full name",fPhone:"Phone",fDelivery:"Delivery",fAddress:"Address or parcel locker",fPay:"Payment",fNote:"Comment (optional)",send:"Send order",fill:"Please fill in name, phone and address",d_inpost:"InPost parcel locker",d_courier:"Courier",d_pickup:"Pickup",p_cod:"On delivery",p_blik:"BLIK",p_transfer:"Bank transfer",oTitle:"New order",oName:"Name",oPhone:"Phone",oDelivery:"Delivery",oAddress:"Address",oPay:"Payment",oNote:"Comment",oBulk:"Price per item from {q} pcs.",oTotal:"Total",oMl:"ml",oMg:"mg/ml"});
+
+Object.assign(T.ru, {inviteT:"Пригласите друзей",inviteD:"Отправьте другу вашу ссылку. Когда он сделает и получит первый заказ, мы пришлём вам скидку на следующий заказ.",copy:"Копировать",share:"Поделиться",copied:"Ссылка скопирована",fPromo:"Промокод (если есть)",oRef:"Приглашён",oPromo:"Промокод",shareMsg:"Заходи в магазин Akva_shop"});
+Object.assign(T.uk, {inviteT:"Запросіть друзів",inviteD:"Надішліть другові ваше посилання. Коли він зробить і отримає перше замовлення, ми надішлемо вам знижку на наступне замовлення.",copy:"Копіювати",share:"Поділитися",copied:"Посилання скопійовано",fPromo:"Промокод (якщо є)",oRef:"Запрошений",oPromo:"Промокод",shareMsg:"Заходь у магазин Akva_shop"});
+Object.assign(T.pl, {inviteT:"Zaproś znajomych",inviteD:"Wyślij znajomemu swój link. Gdy złoży i odbierze pierwsze zamówienie, wyślemy Ci zniżkę na kolejne zamówienie.",copy:"Kopiuj",share:"Udostępnij",copied:"Link skopiowany",fPromo:"Kod promocyjny (jeśli masz)",oRef:"Zaproszony przez",oPromo:"Kod promocyjny",shareMsg:"Zajrzyj do sklepu Akva_shop"});
+Object.assign(T.en, {inviteT:"Invite friends",inviteD:"Send your link to a friend. When they place and receive their first order, we'll send you a discount on your next order.",copy:"Copy",share:"Share",copied:"Link copied",fPromo:"Promo code (if you have one)",oRef:"Invited by",oPromo:"Promo code",shareMsg:"Check out the Akva_shop store"});
+
 /* ====== СОСТОЯНИЕ / STATE ====== */
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#08080a"); tg.setBackgroundColor("#08080a"); } catch (e) {} }
 const $ = s => document.querySelector(s);
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const S = {lang: load("lang", null), age: load("age", false), cart: load("cart", []), orders: load("orders", []), view: "home", cat: "all", q: "", pid: null, ml: 0, mg: 0};
+const S = {lang: load("lang", null), age: load("age", false), cart: load("cart", []), orders: load("orders", []), form: load("form", {name: "", phone: "", delivery: "inpost", address: "", pay: "cod", note: ""}), view: "home", cat: "all", q: "", pid: null, ml: 0, mg: 0};
 const t = k => T[S.lang][k];
 const money = n => n + " zł";
 const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
@@ -145,7 +161,32 @@ const I = {
 };
 const pic = (p, cls) => `<div class="pic ${cls || ""}">${p.icon}<img src="${p.img}" alt="" onerror="this.remove()"></div>`;
 const cartCount = () => S.cart.reduce((a, i) => a + i.qty, 0);
-const cartTotal = () => S.cart.reduce((a, i) => a + i.qty * i.price, 0);
+const f = (str, o) => str.replace(/\{(\w+)\}/g, (m, k) => o[k]);
+const bulkOn = () => cartCount() >= BULK_QTY;
+const unit = i => { const p = PRODUCTS.find(x => x.id === i.id); return bulkOn() && p.bulk && p.bulk < i.price ? p.bulk : i.price; };
+const cartTotal = () => S.cart.reduce((a, i) => a + i.qty * unit(i), 0);
+if (!S.form.name && user) S.form.name = [user.first_name, user.last_name].filter(Boolean).join(" ");
+
+/* Реферал: ссылка вида t.me/бот/shop?startapp=ref_ID-username */
+const REF_SELF = user ? "ref_" + user.id + (user.username ? "-" + user.username : "") : null;
+(function(){ const sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param; if (sp && sp.indexOf("ref_") === 0 && !load("ref", null) && (!user || sp.split("-")[0] !== "ref_" + user.id)) save("ref", sp); })();
+const refLink = () => "https://t.me/" + BOT + "/" + APP + "?startapp=" + REF_SELF;
+const refTxt = () => { const r = load("ref", null); if (!r) return null; const p = r.slice(4).split("-"); return t("oRef") + ": " + (p[1] ? "@" + p[1] + " (ID " + p[0] + ")" : "ID " + p[0]); };
+function invite(){
+  if (!REF_SELF) return "";
+  return `<div class="box"><div class="name" style="margin-bottom:6px">${t("inviteT")}</div><div class="sub" style="margin-bottom:12px">${t("inviteD")}</div>
+  <div class="opts"><button class="chip on" data-a="copy">${t("copy")}</button><button class="chip" data-a="share">${t("share")}</button></div></div>`;
+}
+function copyLink(){
+  const l = refLink(), done = () => toast(t("copied"));
+  const fb = () => { const x = document.createElement("textarea"); x.value = l; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (e) {} x.remove(); done(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(l).then(done, fb); else fb();
+}
+function shareLink(){
+  const u = "https://t.me/share/url?url=" + encodeURIComponent(refLink()) + "&text=" + encodeURIComponent(t("shareMsg"));
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, "_blank");
+}
+
 function toast(m){ const d = document.createElement("div"); d.className = "toast"; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 1500); }
 
 /* ====== ЭКРАНЫ / SCREENS ====== */
@@ -174,9 +215,9 @@ function render(){
     <select class="pill" data-a="lang">${["ru","uk","pl","en"].map(l => `<option value="${l}" ${S.lang === l ? "selected" : ""}>${l.toUpperCase()}</option>`).join("")}</select>
     <button class="ic" data-a="search">${I.search}</button>
     <button class="ic" data-a="go" data-v="cart">${I.bag}${cartCount() ? `<span class="badge">${cartCount()}</span>` : ""}</button></div>`;
-  const on = S.view === "product" ? "catalog" : S.view;
+  const on = S.view === "product" ? "catalog" : S.view === "checkout" ? "cart" : S.view;
   $("#nav").innerHTML = ["home","catalog","cart","profile"].map(k => `<button class="${on === k ? "on" : ""}" data-a="go" data-v="${k}">${k === "cart" ? I.bag : I[k]}${t(k)}</button>`).join("");
-  $("#view").innerHTML = ({home: vHome, catalog: vCatalog, product: vProduct, cart: vCart, profile: vProfile})[S.view]();
+  $("#view").innerHTML = ({home: vHome, catalog: vCatalog, product: vProduct, cart: vCart, checkout: vCheckout, profile: vProfile})[S.view]();
 }
 
 function vHome(){
@@ -192,16 +233,18 @@ function vProduct(){
   const p = PRODUCTS.find(x => x.id === S.pid), price = p.sizes.find(s => s.ml === S.ml).price;
   return `<button class="back" data-a="go" data-v="catalog">‹ ${t("catalog")}</button>${pic(p, "big")}
   <div class="body"><div class="sub">${p.brand ? p.brand + " · " : ""}${t(p.cat)}</div><h1 class="disp ttl">${p.name}</h1>
-  <div class="bigp disp">${money(price)}</div><div class="stock">● ${t("stock")}</div>
+  <div class="bigp disp">${money(price)}</div>${p.bulk && p.bulk < price ? `<div class="tag">${f(t("bulkNote"), {q: BULK_QTY, p: p.bulk})}</div>` : ""}<div class="stock" style="margin-top:10px">● ${t("stock")}</div>
   <div class="lbl">${t("size")}</div><div class="opts">${p.sizes.map(s => `<button class="chip ${s.ml === S.ml ? "on" : ""}" data-a="ml" data-v="${s.ml}">${s.ml} ml</button>`).join("")}</div>
   <div class="lbl">${t("strength")}</div><div class="opts">${p.strengths.map(s => `<button class="chip ${s === S.mg ? "on" : ""}" data-a="mg" data-v="${s}">${s}</button>`).join("")}</div>
   <button class="btn" style="margin-top:24px" data-a="add">${t("add")}</button></div>`;
 }
 function vCart(){
   if (!S.cart.length) return `<div class="empty"><div class="disp" style="font-size:20px;color:var(--text);margin-bottom:6px">${t("empty")}</div>${t("emptyH")}</div>`;
-  return `<div class="list">${S.cart.map((i, n) => {
+  const need = BULK_QTY - cartCount(), bp = S.cart.map(i => PRODUCTS.find(x => x.id === i.id).bulk).find(Boolean);
+  const hint = need > 0 && bp ? `<div class="tag" style="margin:12px 16px 0">${f(t("bulkHint"), {n: need, p: bp})}</div>` : "";
+  return hint + `<div class="list">${S.cart.map((i, n) => {
     const p = PRODUCTS.find(x => x.id === i.id);
-    return `<div class="row">${pic(p)}<div class="grow"><div class="name">${p.name}</div><div class="sub">${i.ml} ml · ${i.mg} mg/ml</div><div class="price">${money(i.price * i.qty)}</div></div>
+    return `<div class="row">${pic(p)}<div class="grow"><div class="name">${p.name}</div><div class="sub">${i.ml} ml · ${i.mg} mg/ml</div><div class="price">${unit(i) < i.price ? `<span class="old">${money(i.price * i.qty)}</span>` : ""}${money(unit(i) * i.qty)}</div></div>
     <div class="qty"><button data-a="qty" data-v="${n}:-1">−</button><b>${i.qty}</b><button data-a="qty" data-v="${n}:1">+</button></div></div>`;
   }).join("")}</div>
   <div class="box"><div class="total"><span>${t("total")}</span><b>${money(cartTotal())}</b></div><button class="btn" data-a="checkout">${t("checkout")}</button></div>`;
@@ -209,7 +252,21 @@ function vCart(){
 function vProfile(){
   const name = user ? [user.first_name, user.last_name].filter(Boolean).join(" ") : t("user");
   return `<div class="box pf"><div class="avatar">${name[0].toUpperCase()}</div><div><div class="name">${name}</div><div class="sub">${user && user.username ? "@" + user.username : ""}</div><div class="sub">✓ ${t("age")}</div></div></div>
-  <div class="box"><div class="name" style="margin-bottom:10px">${t("orders")}</div>${S.orders.length ? S.orders.slice().reverse().map(o => `<div class="sub" style="padding:8px 0;border-top:1px solid var(--line)">${o.date} · ${o.count} · <b style="color:var(--text)">${money(o.total)}</b></div>`).join("") : `<div class="sub">${t("noOrders")}</div>`}</div>`;
+  ${invite()}<div class="box"><div class="name" style="margin-bottom:10px">${t("orders")}</div>${S.orders.length ? S.orders.slice().reverse().map(o => `<div class="sub" style="padding:8px 0;border-top:1px solid var(--line)">${o.date} · ${o.count} · <b style="color:var(--text)">${money(o.total)}</b></div>`).join("") : `<div class="sub">${t("noOrders")}</div>`}</div>`;
+}
+
+function vCheckout(){
+  const F = S.form, fld = (k, ph, type) => `<input class="fld" data-f="${k}" type="${type || "text"}" placeholder="${ph}" value="${(F[k] || "").replace(/"/g, "&quot;")}">`;
+  const opts = (arr, key) => `<div class="opts" style="margin-bottom:6px">${arr.map(o => `<button class="chip ${F[key] === o ? "on" : ""}" data-a="opt" data-v="${key}:${o}">${t((key === "delivery" ? "d_" : "p_") + o)}</button>`).join("")}</div>`;
+  return `<button class="back" data-a="go" data-v="cart">‹ ${t("cart")}</button>
+  <div class="box"><div class="lbl" style="margin-top:0">${t("fName")}</div>${fld("name", t("fName"))}
+  <div class="lbl">${t("fPhone")}</div>${fld("phone", "+48 ...", "tel")}
+  <div class="lbl">${t("fDelivery")}</div>${opts(["inpost", "courier", "pickup"], "delivery")}
+  ${F.delivery !== "pickup" ? `<div class="lbl">${t("fAddress")}</div>${fld("address", t("fAddress"))}` : ""}
+  <div class="lbl">${t("fPay")}</div>${opts(["cod", "blik", "transfer"], "pay")}
+  <div class="lbl">${t("fNote")}</div>${fld("note", t("fNote"))}
+  <div class="lbl">${t("fPromo")}</div>${fld("promo", t("fPromo"))}</div>
+  <div class="box"><div class="total"><span>${t("total")}</span><b>${money(cartTotal())}</b></div><button class="btn" data-a="send">${t("send")}</button></div>`;
 }
 
 /* ====== ДЕЙСТВИЯ / ACTIONS ====== */
@@ -232,27 +289,32 @@ document.addEventListener("click", e => {
     save("cart", S.cart); toast(t("added")); render();
   }
   else if (a === "qty") { const [n, d] = v.split(":").map(Number); S.cart[n].qty += d; if (S.cart[n].qty < 1) S.cart.splice(n, 1); save("cart", S.cart); render(); }
-  else if (a === "checkout") checkout();
+  else if (a === "checkout") { if (!S.cart.length) return; S.view = "checkout"; render(); window.scrollTo(0, 0); }
+  else if (a === "opt") { const [k, val] = v.split(":"); S.form[k] = val; save("form", S.form); render(); }
+  else if (a === "send") sendOrder();
+  else if (a === "copy") copyLink();
+  else if (a === "share") shareLink();
 });
 document.addEventListener("change", e => { if (e.target.dataset.a === "lang") { S.lang = e.target.value; save("lang", S.lang); render(); } });
-document.addEventListener("input", e => { if (e.target.id === "q") { S.q = e.target.value; $("#grid").innerHTML = cards(filtered()); } });
+document.addEventListener("input", e => { if (e.target.dataset.f) { S.form[e.target.dataset.f] = e.target.value; save("form", S.form); return; } if (e.target.id === "q") { S.q = e.target.value; $("#grid").innerHTML = cards(filtered()); } });
 
-function checkout(){
-  // Текст заказа на языке, выбранном покупателем
-  const O = {
-    ru: {title: "Новый заказ", ml: "мл", mg: "мг/мл", total: "Итого", addr: "Адрес доставки и телефон: (напишите здесь)"},
-    uk: {title: "Нове замовлення", ml: "мл", mg: "мг/мл", total: "Разом", addr: "Адреса доставки та телефон: (напишіть тут)"},
-    pl: {title: "Nowe zamówienie", ml: "ml", mg: "mg/ml", total: "Razem", addr: "Adres dostawy i telefon: (wpisz tutaj)"},
-    en: {title: "New order", ml: "ml", mg: "mg/ml", total: "Total", addr: "Delivery address and phone: (write here)"}
-  }[S.lang];
+function sendOrder(){
+  const F = S.form;
+  if (!S.cart.length) return;
+  if (!F.name.trim() || !F.phone.trim() || (F.delivery !== "pickup" && !F.address.trim())) return toast(t("fill"));
   const lines = S.cart.map(i => {
-    const p = PRODUCTS.find(x => x.id === i.id);
-    return "• " + p.name + ", " + i.ml + " " + O.ml + ", " + i.mg + " " + O.mg + " × " + i.qty + " = " + (i.price * i.qty) + " " + CURRENCY;
+    const p = PRODUCTS.find(x => x.id === i.id), u = unit(i);
+    return "• " + (p.brand ? p.brand + " " : "") + p.name + ", " + i.ml + " " + t("oMl") + ", " + i.mg + " " + t("oMg") + " × " + i.qty + " = " + (u * i.qty) + " " + CURRENCY;
   });
-  const text = O.title + "\n\n" + lines.join("\n") + "\n\n" + O.total + ": " + cartTotal() + " " + CURRENCY + "\n\n" + O.addr;
+  const bulk = S.cart.some(i => unit(i) < i.price);
+  const text = [t("oTitle"), "", lines.join("\n"), "", bulk ? f(t("oBulk"), {q: BULK_QTY}) : null, t("oTotal") + ": " + cartTotal() + " " + CURRENCY, "",
+    t("oName") + ": " + F.name, t("oPhone") + ": " + F.phone, t("oDelivery") + ": " + t("d_" + F.delivery),
+    F.delivery !== "pickup" ? t("oAddress") + ": " + F.address : null, t("oPay") + ": " + t("p_" + F.pay),
+    F.note.trim() ? t("oNote") + ": " + F.note : null,
+    (F.promo || "").trim() ? t("oPromo") + ": " + F.promo : null, refTxt()].filter(x => x !== null).join("\n");
   S.orders.push({date: new Date().toLocaleDateString(), count: cartCount(), total: cartTotal()});
   save("orders", S.orders); S.cart = []; save("cart", S.cart);
-  S.view = "profile"; render();
+  S.view = "profile"; render(); window.scrollTo(0, 0);
   const link = "https://t.me/" + OWNER + "?text=" + encodeURIComponent(text);
   if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, "_blank");
 }
