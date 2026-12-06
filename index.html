@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-secondary-bg-color,#eef2f3);
+  --card:var(--tg-theme-bg-color,#fff);
+  --text:var(--tg-theme-text-color,#1c2428);
+  --hint:var(--tg-theme-hint-color,#6b7a82);
+  --accent:var(--tg-theme-button-color,#1f8a7a);
+  --accent-text:var(--tg-theme-button-text-color,#fff);
+  --line:rgba(120,135,145,.22);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:72px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.hide{display:none!important}
+.center{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center;gap:14px}
+.center h1{font-size:24px;margin:0}
+.center p{margin:0;color:var(--hint);max-width:300px}
+.btn{background:var(--accent);color:var(--accent-text);border-radius:14px;padding:14px 20px;font-weight:600;width:100%}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.stack{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px}
+header{padding:16px 16px 4px}
+header h2{margin:0;font-size:22px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px}
+.chip{padding:8px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);white-space:nowrap;font-size:14px}
+.chip.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 16px}
+.card{background:var(--card);border-radius:16px;overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.pic{height:96px;display:flex;align-items:center;justify-content:center;font-size:44px}
+.info{padding:10px 12px 12px}
+.name{font-weight:600;font-size:15px}
+.sub{color:var(--hint);font-size:13px}
+.price{font-weight:700;margin-top:6px}
+.list{padding:6px 16px;display:flex;flex-direction:column;gap:10px}
+.row{background:var(--card);border-radius:16px;padding:12px;display:flex;align-items:center;gap:12px}
+.row .pic{height:52px;width:52px;border-radius:12px;font-size:26px;flex:none}
+.row .grow{flex:1;min-width:0}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:32px;height:32px;border-radius:10px;background:var(--bg);font-size:18px}
+.box{background:var(--card);border-radius:16px;padding:14px;margin:6px 16px}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:18px;margin-bottom:12px}
+.empty{text-align:center;color:var(--hint);padding:48px 24px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;padding:10px 0 8px;font-size:12px;color:var(--hint);position:relative}
+nav button b{display:block;font-size:22px;font-weight:400}
+nav button.on{color:var(--accent)}
+.badge{position:absolute;top:4px;left:55%;background:var(--accent);color:var(--accent-text);border-radius:10px;font-size:11px;padding:0 6px;min-width:18px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:var(--card);width:100%;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto}
+.sheet h3{margin:0 0 4px}
+.sheet .label{margin:14px 0 6px;color:var(--hint);font-size:14px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.pf{display:flex;align-items:center;gap:14px;padding:16px}
+.avatar{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-text);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--text);color:var(--card);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9}
+</style>
+</head>
+<body>
+
+<div id="sLang" class="center hide">
+  <h1>🌍</h1>
+  <div class="stack">
+    <button class="btn ghost" data-l="ru">Русский</button>
+    <button class="btn ghost" data-l="uk">Українська</button>
+    <button class="btn ghost" data-l="pl">Polski</button>
+    <button class="btn ghost" data-l="en">English</button>
+  </div>
+</div>
+
+<div id="sAge" class="center hide">
+  <h1 id="ageQ"></h1>
+  <p id="ageT"></p>
+  <div class="stack">
+    <button class="btn" id="ageYes"></button>
+    <button class="btn ghost" id="ageNo"></button>
+  </div>
+</div>
+
+<div id="sApp" class="hide">
+  <main id="view"></main>
+  <nav id="nav"></nav>
+</div>
+<div id="layer"></div>
+
+<script>
+/* ====== НАСТРОЙКИ / SETTINGS ====== */
+const CURRENCY = "PLN";
+// Ваш username в Telegram БЕЗ значка @ (заказы будут приходить вам в личные сообщения)
+const OWNER = "akvochka17";
+// Товары: меняйте здесь. cat: fruit | sweet | tobacco | menthol
+// Products: edit here. sizes = [{ml, price}], strengths = nicotine mg/ml
+const PRODUCTS = [
+  {id:1, name:"Mango Ice",      cat:"fruit",   icon:"🥭", color:"#ffe3b8", sizes:[{ml:10,price:25},{ml:30,price:59}], strengths:[0,3,6,12]},
+  {id:2, name:"Strawberry Cloud",cat:"fruit",  icon:"🍓", color:"#ffd0d6", sizes:[{ml:10,price:25},{ml:30,price:59}], strengths:[0,3,6,12]},
+  {id:3, name:"Blueberry Mint", cat:"menthol", icon:"🫐", color:"#d4dcff", sizes:[{ml:10,price:27},{ml:30,price:62}], strengths:[0,3,6,12]},
+  {id:4, name:"Vanilla Custard",cat:"sweet",   icon:"🍮", color:"#fff1c2", sizes:[{ml:10,price:26},{ml:30,price:60}], strengths:[0,3,6]},
+  {id:5, name:"Classic Tobacco",cat:"tobacco", icon:"🍂", color:"#e8d5c0", sizes:[{ml:10,price:24},{ml:30,price:55}], strengths:[3,6,12,18]},
+  {id:6, name:"Polar Menthol",  cat:"menthol", icon:"❄️", color:"#cdeef5", sizes:[{ml:10,price:25},{ml:30,price:58}], strengths:[0,3,6,12]}
+];
+
+/* ====== ПЕРЕВОДЫ / TRANSLATIONS ====== */
+const T = {
+ru:{ageQ:"Вам есть 18 лет?",ageT:"Магазин доступен только совершеннолетним.",yes:"Да, мне 18+",no:"Нет",denied:"Доступ закрыт. Приложение только для 18+.",catalog:"Каталог",cart:"Корзина",profile:"Профиль",all:"Все",fruit:"Фруктовые",sweet:"Десертные",tobacco:"Табачные",menthol:"Ментол",strength:"Крепость, мг/мл",size:"Объём",add:"В корзину",added:"Добавлено",empty:"Корзина пуста",emptyH:"Выберите товар в каталоге.",total:"Итого",checkout:"Оформить заказ",lang:"Язык",orders:"Мои заказы",noOrders:"Заказов пока нет.",sent:"Заказ отправлен",from:"от",remove:"Удалить",age:"Возраст 18+ подтверждён",user:"Гость"},
+uk:{ageQ:"Вам є 18 років?",ageT:"Магазин доступний лише повнолітнім.",yes:"Так, мені 18+",no:"Ні",denied:"Доступ закрито. Застосунок лише для 18+.",catalog:"Каталог",cart:"Кошик",profile:"Профіль",all:"Усі",fruit:"Фруктові",sweet:"Десертні",tobacco:"Тютюнові",menthol:"Ментол",strength:"Міцність, мг/мл",size:"Об'єм",add:"До кошика",added:"Додано",empty:"Кошик порожній",emptyH:"Оберіть товар у каталозі.",total:"Разом",checkout:"Оформити замовлення",lang:"Мова",orders:"Мої замовлення",noOrders:"Замовлень поки немає.",sent:"Замовлення надіслано",from:"від",remove:"Видалити",age:"Вік 18+ підтверджено",user:"Гість"},
+pl:{ageQ:"Czy masz ukończone 18 lat?",ageT:"Sklep jest dostępny tylko dla osób pełnoletnich.",yes:"Tak, mam 18+",no:"Nie",denied:"Dostęp zamknięty. Aplikacja tylko dla osób 18+.",catalog:"Katalog",cart:"Koszyk",profile:"Profil",all:"Wszystkie",fruit:"Owocowe",sweet:"Deserowe",tobacco:"Tytoniowe",menthol:"Mentol",strength:"Moc nikotyny, mg/ml",size:"Pojemność",add:"Do koszyka",added:"Dodano",empty:"Koszyk jest pusty",emptyH:"Wybierz produkt z katalogu.",total:"Razem",checkout:"Złóż zamówienie",lang:"Język",orders:"Moje zamówienia",noOrders:"Brak zamówień.",sent:"Zamówienie wysłane",from:"od",remove:"Usuń",age:"Wiek 18+ potwierdzony",user:"Gość"},
+en:{ageQ:"Are you 18 or older?",ageT:"This shop is for adults only.",yes:"Yes, I'm 18+",no:"No",denied:"Access denied. This app is for 18+ only.",catalog:"Catalog",cart:"Cart",profile:"Profile",all:"All",fruit:"Fruit",sweet:"Dessert",tobacco:"Tobacco",menthol:"Menthol",strength:"Nicotine, mg/ml",size:"Size",add:"Add to cart",added:"Added",empty:"Your cart is empty",emptyH:"Pick something from the catalog.",total:"Total",checkout:"Place order",lang:"Language",orders:"My orders",noOrders:"No orders yet.",sent:"Order sent",from:"from",remove:"Remove",age:"Age 18+ confirmed",user:"Guest"}
+};
+
+/* ====== СОСТОЯНИЕ / STATE ====== */
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const $ = s => document.querySelector(s);
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const S = {lang: load("lang", null), age: load("age", false), cart: load("cart", []), orders: load("orders", []), tab: "catalog", cat: "all"};
+const t = k => T[S.lang][k];
+const money = n => n.toFixed(2).replace(/\.00$/, "") + " " + CURRENCY;
+const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+
+function toast(msg){ const d = document.createElement("div"); d.className = "toast"; d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 1500); }
+
+/* ====== ЭКРАНЫ / SCREENS ====== */
+function route(){
+  ["#sLang","#sAge","#sApp"].forEach(s => $(s).classList.add("hide"));
+  if (!S.lang) return $("#sLang").classList.remove("hide");
+  document.documentElement.lang = S.lang;
+  if (!S.age){
+    $("#ageQ").textContent = t("ageQ"); $("#ageT").textContent = t("ageT");
+    $("#ageYes").textContent = t("yes"); $("#ageNo").textContent = t("no");
+    return $("#sAge").classList.remove("hide");
+  }
+  $("#sApp").classList.remove("hide"); render();
+}
+
+document.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { S.lang = b.dataset.l; save("lang", S.lang); route(); });
+$("#ageYes").onclick = () => { S.age = true; save("age", true); route(); };
+$("#ageNo").onclick = () => { $("#ageT").textContent = t("denied"); $("#ageYes").classList.add("hide"); $("#ageNo").classList.add("hide"); };
+
+function cartCount(){ return S.cart.reduce((a, i) => a + i.qty, 0); }
+function cartTotal(){ return S.cart.reduce((a, i) => a + i.qty * i.price, 0); }
+
+function render(){
+  $("#nav").innerHTML = [["catalog","🛍️"],["cart","🧺"],["profile","👤"]].map(([k, ic]) =>
+    `<button class="${S.tab === k ? "on" : ""}" data-t="${k}"><b>${ic}</b>${t(k)}${k === "cart" && cartCount() ? `<span class="badge">${cartCount()}</span>` : ""}</button>`).join("");
+  document.querySelectorAll("nav button").forEach(b => b.onclick = () => { S.tab = b.dataset.t; render(); window.scrollTo(0, 0); });
+  $("#view").innerHTML = S.tab === "catalog" ? viewCatalog() : S.tab === "cart" ? viewCart() : viewProfile();
+  bind();
+}
+
+function viewCatalog(){
+  const cats = ["all","fruit","sweet","tobacco","menthol"];
+  const items = PRODUCTS.filter(p => S.cat === "all" || p.cat === S.cat);
+  return `<header><h2>${t("catalog")}</h2></header>
+  <div class="chips">${cats.map(c => `<button class="chip ${S.cat === c ? "on" : ""}" data-c="${c}">${t(c)}</button>`).join("")}</div>
+  <div class="grid">${items.map(p => `<button class="card" data-p="${p.id}">
+    <div class="pic" style="background:${p.color}">${p.icon}</div>
+    <div class="info"><div class="name">${p.name}</div><div class="sub">${t(p.cat)}</div>
+    <div class="price">${t("from")} ${money(Math.min(...p.sizes.map(s => s.price)))}</div></div></button>`).join("")}</div>`;
+}
+
+function viewCart(){
+  if (!S.cart.length) return `<header><h2>${t("cart")}</h2></header><div class="empty"><div style="font-size:48px">🧺</div><b>${t("empty")}</b><br>${t("emptyH")}</div>`;
+  return `<header><h2>${t("cart")}</h2></header><div class="list">${S.cart.map((i, n) => {
+    const p = PRODUCTS.find(x => x.id === i.id);
+    return `<div class="row"><div class="pic" style="background:${p.color}">${p.icon}</div>
+    <div class="grow"><div class="name">${p.name}</div><div class="sub">${i.ml} ml · ${i.mg} mg/ml</div><div class="price">${money(i.price * i.qty)}</div></div>
+    <div class="qty"><button data-q="${n}" data-d="-1">−</button><b>${i.qty}</b><button data-q="${n}" data-d="1">+</button></div></div>`;
+  }).join("")}</div>
+  <div class="box"><div class="total"><span>${t("total")}</span><span>${money(cartTotal())}</span></div>
+  <button class="btn" id="checkout">${t("checkout")}</button></div>`;
+}
+
+function viewProfile(){
+  const name = user ? [user.first_name, user.last_name].filter(Boolean).join(" ") : t("user");
+  const nick = user && user.username ? "@" + user.username : "";
+  return `<header><h2>${t("profile")}</h2></header>
+  <div class="box pf"><div class="avatar">${name[0].toUpperCase()}</div><div><div class="name">${name}</div><div class="sub">${nick}</div><div class="sub">✓ ${t("age")}</div></div></div>
+  <div class="box"><div class="name" style="margin-bottom:8px">${t("lang")}</div><div class="opts">${[["ru","Русский"],["uk","Українська"],["pl","Polski"],["en","English"]].map(([k, n]) => `<button class="chip ${S.lang === k ? "on" : ""}" data-lang="${k}">${n}</button>`).join("")}</div></div>
+  <div class="box"><div class="name" style="margin-bottom:8px">${t("orders")}</div>${S.orders.length ? S.orders.slice().reverse().map(o => `<div class="sub" style="padding:6px 0;border-top:1px solid var(--line)">${o.date} · ${o.count} · <b style="color:var(--text)">${money(o.total)}</b></div>`).join("") : `<div class="sub">${t("noOrders")}</div>`}</div>`;
+}
+
+function bind(){
+  document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { S.cat = b.dataset.c; render(); });
+  document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => openSheet(+b.dataset.p));
+  document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => {
+    const i = S.cart[+b.dataset.q]; i.qty += +b.dataset.d;
+    if (i.qty < 1) S.cart.splice(+b.dataset.q, 1);
+    save("cart", S.cart); render();
+  });
+  document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { S.lang = b.dataset.lang; save("lang", S.lang); render(); });
+  const co = $("#checkout"); if (co) co.onclick = checkout;
+}
+
+function openSheet(id){
+  const p = PRODUCTS.find(x => x.id === id);
+  let ml = p.sizes[0].ml, mg = p.strengths[0];
+  const layer = $("#layer");
+  const draw = () => {
+    const price = p.sizes.find(s => s.ml === ml).price;
+    layer.innerHTML = `<div class="sheet-bg" id="bg"><div class="sheet">
+      <h3>${p.icon} ${p.name}</h3><div class="sub">${t(p.cat)}</div>
+      <div class="label">${t("size")}</div><div class="opts">${p.sizes.map(s => `<button class="chip ${s.ml === ml ? "on" : ""}" data-ml="${s.ml}">${s.ml} ml</button>`).join("")}</div>
+      <div class="label">${t("strength")}</div><div class="opts">${p.strengths.map(s => `<button class="chip ${s === mg ? "on" : ""}" data-mg="${s}">${s}</button>`).join("")}</div>
+      <button class="btn" id="addBtn" style="margin-top:20px">${t("add")} · ${money(price)}</button></div></div>`;
+    $("#bg").onclick = e => { if (e.target.id === "bg") layer.innerHTML = ""; };
+    layer.querySelectorAll("[data-ml]").forEach(b => b.onclick = () => { ml = +b.dataset.ml; draw(); });
+    layer.querySelectorAll("[data-mg]").forEach(b => b.onclick = () => { mg = +b.dataset.mg; draw(); });
+    $("#addBtn").onclick = () => {
+      const ex = S.cart.find(i => i.id === id && i.ml === ml && i.mg === mg);
+      if (ex) ex.qty++; else S.cart.push({id, ml, mg, price, qty: 1});
+      save("cart", S.cart); layer.innerHTML = ""; toast(t("added")); render();
+    };
+  };
+  draw();
+}
+
+function checkout(){
+  // Текст заказа для владельца (на русском)
+  const lines = S.cart.map(i => {
+    const p = PRODUCTS.find(x => x.id === i.id);
+    return "• " + p.name + ", " + i.ml + " мл, " + i.mg + " мг/мл × " + i.qty + " = " + (i.price * i.qty) + " " + CURRENCY;
+  });
+  const text = "Новый заказ\n\n" + lines.join("\n") + "\n\nИтого: " + cartTotal() + " " + CURRENCY +
+    "\n\nАдрес доставки и телефон: (напишите здесь)";
+  S.orders.push({date: new Date().toLocaleDateString(), count: cartCount(), total: cartTotal()});
+  save("orders", S.orders); S.cart = []; save("cart", S.cart);
+  S.tab = "profile"; render();
+  const link = "https://t.me/" + OWNER + "?text=" + encodeURIComponent(text);
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, "_blank");
+}
+
+route();
+</script>
+</body>
+</html>
