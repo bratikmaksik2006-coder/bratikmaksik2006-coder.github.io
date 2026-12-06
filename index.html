@@ -142,13 +142,18 @@ Object.assign(T.uk, {inviteT:"Запросіть друзів",inviteD:"Наді
 Object.assign(T.pl, {inviteT:"Zaproś znajomych",inviteD:"Wyślij znajomemu swój link. Gdy złoży i odbierze pierwsze zamówienie, wyślemy Ci zniżkę na kolejne zamówienie.",copy:"Kopiuj",share:"Udostępnij",copied:"Link skopiowany",fPromo:"Kod promocyjny (jeśli masz)",oRef:"Zaproszony przez",oPromo:"Kod promocyjny",shareMsg:"Zajrzyj do sklepu Akva_shop"});
 Object.assign(T.en, {inviteT:"Invite friends",inviteD:"Send your link to a friend. When they place and receive their first order, we'll send you a discount on your next order.",copy:"Copy",share:"Share",copied:"Link copied",fPromo:"Promo code (if you have one)",oRef:"Invited by",oPromo:"Promo code",shareMsg:"Check out the Akva_shop store"});
 
+Object.assign(T.ru, {doneT:"Заказ готов",doneD:"Нажмите «Отправить в чат», затем отправьте сообщение. Если текст не появился, скопируйте его и вставьте в чат вручную.",sendChat:"Отправить в чат",copyOrder:"Копировать текст заказа",copiedOrder:"Текст скопирован"});
+Object.assign(T.uk, {doneT:"Замовлення готове",doneD:"Натисніть «Надіслати в чат», потім надішліть повідомлення. Якщо тексту немає, скопіюйте його і вставте в чат вручну.",sendChat:"Надіслати в чат",copyOrder:"Копіювати текст замовлення",copiedOrder:"Текст скопійовано"});
+Object.assign(T.pl, {doneT:"Zamówienie gotowe",doneD:"Kliknij „Wyślij na czacie”, a potem wyślij wiadomość. Jeśli tekst się nie pojawi, skopiuj go i wklej na czacie ręcznie.",sendChat:"Wyślij na czacie",copyOrder:"Kopiuj treść zamówienia",copiedOrder:"Tekst skopiowany"});
+Object.assign(T.en, {doneT:"Order ready",doneD:"Tap “Send in chat”, then send the message. If the text doesn't appear, copy it and paste it into the chat manually.",sendChat:"Send in chat",copyOrder:"Copy order text",copiedOrder:"Text copied"});
+
 /* ====== СОСТОЯНИЕ / STATE ====== */
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#08080a"); tg.setBackgroundColor("#08080a"); } catch (e) {} }
 const $ = s => document.querySelector(s);
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const S = {lang: load("lang", null), age: load("age", false), cart: load("cart", []), orders: load("orders", []), form: load("form", {name: "", phone: "", delivery: "inpost", address: "", pay: "cod", note: ""}), view: "home", cat: "all", q: "", pid: null, ml: 0, mg: 0};
+const S = {lang: load("lang", null), age: load("age", false), cart: load("cart", []), orders: load("orders", []), form: load("form", {name: "", phone: "", delivery: "inpost", address: "", pay: "cod", note: ""}), last: load("last", ""), view: "home", cat: "all", q: "", pid: null, ml: 0, mg: 0};
 const t = k => T[S.lang][k];
 const money = n => n + " zł";
 const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
@@ -215,9 +220,9 @@ function render(){
     <select class="pill" data-a="lang">${["ru","uk","pl","en"].map(l => `<option value="${l}" ${S.lang === l ? "selected" : ""}>${l.toUpperCase()}</option>`).join("")}</select>
     <button class="ic" data-a="search">${I.search}</button>
     <button class="ic" data-a="go" data-v="cart">${I.bag}${cartCount() ? `<span class="badge">${cartCount()}</span>` : ""}</button></div>`;
-  const on = S.view === "product" ? "catalog" : S.view === "checkout" ? "cart" : S.view;
+  const on = S.view === "product" ? "catalog" : (S.view === "checkout" || S.view === "done") ? "cart" : S.view;
   $("#nav").innerHTML = ["home","catalog","cart","profile"].map(k => `<button class="${on === k ? "on" : ""}" data-a="go" data-v="${k}">${k === "cart" ? I.bag : I[k]}${t(k)}</button>`).join("");
-  $("#view").innerHTML = ({home: vHome, catalog: vCatalog, product: vProduct, cart: vCart, checkout: vCheckout, profile: vProfile})[S.view]();
+  $("#view").innerHTML = ({home: vHome, catalog: vCatalog, product: vProduct, cart: vCart, checkout: vCheckout, done: vDone, profile: vProfile})[S.view]();
 }
 
 function vHome(){
@@ -269,6 +274,24 @@ function vCheckout(){
   <div class="box"><div class="total"><span>${t("total")}</span><b>${money(cartTotal())}</b></div><button class="btn" data-a="send">${t("send")}</button></div>`;
 }
 
+const esc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function vDone(){
+  return `<header><h2 class="disp" style="font-size:24px;margin:0">${t("doneT")}</h2></header>
+  <div class="box"><div class="sub" style="white-space:pre-wrap;color:var(--text)">${esc(S.last)}</div></div>
+  <div class="box"><div class="sub" style="margin-bottom:14px">${t("doneD")}</div>
+  <button class="btn" data-a="chat">${t("sendChat")}</button>
+  <button class="btn ghost" style="margin-top:10px" data-a="copyorder">${t("copyOrder")}</button></div>`;
+}
+function openOrderChat(){
+  const link = "https://t.me/" + OWNER + "?text=" + encodeURIComponent(S.last || "");
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, "_blank");
+}
+function copyText(txt, msg){
+  const done = () => toast(msg);
+  const fb = () => { const x = document.createElement("textarea"); x.value = txt; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (e) {} x.remove(); done(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fb); else fb();
+}
+
 /* ====== ДЕЙСТВИЯ / ACTIONS ====== */
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b) return;
@@ -293,6 +316,8 @@ document.addEventListener("click", e => {
   else if (a === "opt") { const [k, val] = v.split(":"); S.form[k] = val; save("form", S.form); render(); }
   else if (a === "send") sendOrder();
   else if (a === "copy") copyLink();
+  else if (a === "chat") openOrderChat();
+  else if (a === "copyorder") copyText(S.last, t("copiedOrder"));
   else if (a === "share") shareLink();
 });
 document.addEventListener("change", e => { if (e.target.dataset.a === "lang") { S.lang = e.target.value; save("lang", S.lang); render(); } });
@@ -314,9 +339,7 @@ function sendOrder(){
     (F.promo || "").trim() ? t("oPromo") + ": " + F.promo : null, refTxt()].filter(x => x !== null).join("\n");
   S.orders.push({date: new Date().toLocaleDateString(), count: cartCount(), total: cartTotal()});
   save("orders", S.orders); S.cart = []; save("cart", S.cart);
-  S.view = "profile"; render(); window.scrollTo(0, 0);
-  const link = "https://t.me/" + OWNER + "?text=" + encodeURIComponent(text);
-  if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, "_blank");
+  S.last = text; save("last", text); S.view = "done"; render(); window.scrollTo(0, 0);
 }
 
 document.querySelectorAll(".logo").forEach(l => l.textContent = SHOP);
