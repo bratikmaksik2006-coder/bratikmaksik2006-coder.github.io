@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shop</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
@@ -115,6 +117,7 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 const BOT = "akva_shop_bot";      // Username бота без @
 const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
+const VERSION = "v8";            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
 const BULK_QTY = 3;              // От скольки банок действует цена bulk (у товара поле bulk)
 // Товары: cat = fruit | sweet | tobacco | menthol; brand - необязательно
 const PRODUCTS = [
@@ -223,6 +226,7 @@ function render(){
   const on = S.view === "product" ? "catalog" : (S.view === "checkout" || S.view === "done") ? "cart" : S.view;
   $("#nav").innerHTML = ["home","catalog","cart","profile"].map(k => `<button class="${on === k ? "on" : ""}" data-a="go" data-v="${k}">${k === "cart" ? I.bag : I[k]}${t(k)}</button>`).join("");
   $("#view").innerHTML = ({home: vHome, catalog: vCatalog, product: vProduct, cart: vCart, checkout: vCheckout, done: vDone, profile: vProfile})[S.view]();
+  if (S.view === "profile") $("#view").insertAdjacentHTML("beforeend", `<div class="sub" style="text-align:center;padding:18px">${VERSION}</div>`);
 }
 
 function vHome(){
