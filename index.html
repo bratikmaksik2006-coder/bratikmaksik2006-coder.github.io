@@ -117,7 +117,7 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 const BOT = "akva_shop_bot";      // Username бота без @
 const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
-const VERSION = "v8";            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
+const VERSION = "v9";            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
 const BULK_QTY = 3;              // От скольки банок действует цена bulk (у товара поле bulk)
 // Товары: cat = fruit | sweet | tobacco | menthol; brand - необязательно
 const PRODUCTS = [
@@ -145,10 +145,10 @@ Object.assign(T.uk, {inviteT:"Запросіть друзів",inviteD:"Наді
 Object.assign(T.pl, {inviteT:"Zaproś znajomych",inviteD:"Wyślij znajomemu swój link. Gdy złoży i odbierze pierwsze zamówienie, wyślemy Ci zniżkę na kolejne zamówienie.",copy:"Kopiuj",share:"Udostępnij",copied:"Link skopiowany",fPromo:"Kod promocyjny (jeśli masz)",oRef:"Zaproszony przez",oPromo:"Kod promocyjny",shareMsg:"Zajrzyj do sklepu Akva_shop"});
 Object.assign(T.en, {inviteT:"Invite friends",inviteD:"Send your link to a friend. When they place and receive their first order, we'll send you a discount on your next order.",copy:"Copy",share:"Share",copied:"Link copied",fPromo:"Promo code (if you have one)",oRef:"Invited by",oPromo:"Promo code",shareMsg:"Check out the Akva_shop store"});
 
-Object.assign(T.ru, {doneT:"Заказ готов",doneD:"Нажмите «Отправить в чат», затем отправьте сообщение. Если текст не появился, скопируйте его и вставьте в чат вручную.",sendChat:"Отправить в чат",copyOrder:"Копировать текст заказа",copiedOrder:"Текст скопирован"});
-Object.assign(T.uk, {doneT:"Замовлення готове",doneD:"Натисніть «Надіслати в чат», потім надішліть повідомлення. Якщо тексту немає, скопіюйте його і вставте в чат вручну.",sendChat:"Надіслати в чат",copyOrder:"Копіювати текст замовлення",copiedOrder:"Текст скопійовано"});
-Object.assign(T.pl, {doneT:"Zamówienie gotowe",doneD:"Kliknij „Wyślij na czacie”, a potem wyślij wiadomość. Jeśli tekst się nie pojawi, skopiuj go i wklej na czacie ręcznie.",sendChat:"Wyślij na czacie",copyOrder:"Kopiuj treść zamówienia",copiedOrder:"Tekst skopiowany"});
-Object.assign(T.en, {doneT:"Order ready",doneD:"Tap “Send in chat”, then send the message. If the text doesn't appear, copy it and paste it into the chat manually.",sendChat:"Send in chat",copyOrder:"Copy order text",copiedOrder:"Text copied"});
+Object.assign(T.ru, {doneT:"Заказ готов",doneD:"Нажмите «Отправить в чат»: текст заказа скопируется автоматически. В чате нажмите и удерживайте поле ввода, выберите «Вставить» и отправьте сообщение.",sendChat:"Отправить в чат",copyOrder:"Копировать текст заказа",copiedOrder:"Текст скопирован. Вставьте его в чат"});
+Object.assign(T.uk, {doneT:"Замовлення готове",doneD:"Натисніть «Надіслати в чат»: текст замовлення скопіюється автоматично. У чаті натисніть і утримуйте поле вводу, оберіть «Вставити» і надішліть повідомлення.",sendChat:"Надіслати в чат",copyOrder:"Копіювати текст замовлення",copiedOrder:"Текст скопійовано. Вставте його в чат"});
+Object.assign(T.pl, {doneT:"Zamówienie gotowe",doneD:"Kliknij „Wyślij na czacie”: treść zamówienia skopiuje się automatycznie. Na czacie przytrzymaj pole wiadomości, wybierz „Wklej” i wyślij.",sendChat:"Wyślij na czacie",copyOrder:"Kopiuj treść zamówienia",copiedOrder:"Skopiowano. Wklej tekst na czacie"});
+Object.assign(T.en, {doneT:"Order ready",doneD:"Tap “Send in chat”: the order text is copied automatically. In the chat, press and hold the message field, choose “Paste” and send.",sendChat:"Send in chat",copyOrder:"Copy order text",copiedOrder:"Copied. Paste it into the chat"});
 
 /* ====== СОСТОЯНИЕ / STATE ====== */
 const tg = window.Telegram && Telegram.WebApp;
@@ -287,8 +287,10 @@ function vDone(){
   <button class="btn ghost" style="margin-top:10px" data-a="copyorder">${t("copyOrder")}</button></div>`;
 }
 function openOrderChat(){
+  // Текст копируем в буфер (подстановка текста в чат работает не везде), затем открываем чат
+  copyText(S.last || "", t("copiedOrder"));
   const link = "https://t.me/" + OWNER + "?text=" + encodeURIComponent(S.last || "");
-  if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, "_blank");
+  setTimeout(() => { if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, "_blank"); }, 500);
 }
 function copyText(txt, msg){
   const done = () => toast(msg);
