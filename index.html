@@ -112,15 +112,11 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 // Товары: cat = fruit | sweet | tobacco | menthol; brand - необязательно
 const PRODUCTS = [
-  {id:1, name:"Mango Ice",       brand:"", cat:"fruit",   icon:"🥭", sizes:[{ml:10,price:25},{ml:30,price:59}], strengths:[0,3,6,12]},
-  {id:2, name:"Strawberry Cloud",brand:"", cat:"fruit",   icon:"🍓", sizes:[{ml:10,price:25},{ml:30,price:59}], strengths:[0,3,6,12]},
-  {id:3, name:"Blueberry Mint",  brand:"", cat:"menthol", icon:"🫐", sizes:[{ml:10,price:27},{ml:30,price:62}], strengths:[0,3,6,12]},
-  {id:4, name:"Vanilla Custard", brand:"", cat:"sweet",   icon:"🍮", sizes:[{ml:10,price:26},{ml:30,price:60}], strengths:[0,3,6]},
-  {id:5, name:"Classic Tobacco", brand:"", cat:"tobacco", icon:"🍂", sizes:[{ml:10,price:24},{ml:30,price:55}], strengths:[3,6,12,18]},
-  {id:6, name:"Polar Menthol",   brand:"", cat:"menthol", icon:"❄️", sizes:[{ml:10,price:25},{ml:30,price:58}], strengths:[0,3,6,12]}
+  {id:1, name:"Strawberry Banana", brand:"ELFLIQ", cat:"fruit", icon:"🍓", sizes:[{ml:30,price:45}], strengths:[50]},
+  {id:2, name:"Cherry",            brand:"ELFLIQ", cat:"fruit", icon:"🍒", sizes:[{ml:30,price:45}], strengths:[50]}
 ];
-// Фото лежит рядом с index.html и называется как товар: маленькие буквы, пробел -> "-", .jpg (Mango Ice -> mango-ice.jpg)
-PRODUCTS.forEach(p => { p.img = p.img || p.name.toLowerCase().replace(/ /g, "-") + ".jpg"; });
+// Фото лежит рядом с index.html и называется "бренд-название.jpg": маленькие буквы, пробел -> "-" (ELFLIQ Cherry -> elfliq-cherry.jpg)
+PRODUCTS.forEach(p => { p.img = p.img || ((p.brand ? p.brand + " " : "") + p.name).toLowerCase().replace(/ /g, "-") + ".jpg"; });
 
 /* ====== ПЕРЕВОДЫ / TRANSLATIONS ====== */
 const T = {
