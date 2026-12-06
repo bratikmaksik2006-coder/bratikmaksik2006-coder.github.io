@@ -79,6 +79,7 @@ nav button.on{color:var(--pink)}
 .old{color:var(--hint);text-decoration:line-through;font-weight:500;margin-right:6px}
 .tag{display:inline-block;background:rgba(255,61,143,.15);color:var(--pink);border-radius:14px;padding:7px 13px;font-size:13px;font-weight:600;margin-top:10px}
 .fld{width:100%;background:var(--chip);border-radius:14px;padding:13px 16px}
+.fld.bad{outline:1.5px solid var(--pink)}
 </style>
 </head>
 <body>
@@ -117,7 +118,7 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 const BOT = "akva_shop_bot";      // Username бота без @
 const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
-const VERSION = "v9";            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
+const VERSION = "v10";            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
 const BULK_QTY = 3;              // От скольки банок действует цена bulk (у товара поле bulk)
 // Товары: cat = fruit | sweet | tobacco | menthol; brand - необязательно
 const PRODUCTS = [
@@ -150,13 +151,18 @@ Object.assign(T.uk, {doneT:"Замовлення готове",doneD:"Натис
 Object.assign(T.pl, {doneT:"Zamówienie gotowe",doneD:"Kliknij „Wyślij na czacie”: treść zamówienia skopiuje się automatycznie. Na czacie przytrzymaj pole wiadomości, wybierz „Wklej” i wyślij.",sendChat:"Wyślij na czacie",copyOrder:"Kopiuj treść zamówienia",copiedOrder:"Skopiowano. Wklej tekst na czacie"});
 Object.assign(T.en, {doneT:"Order ready",doneD:"Tap “Send in chat”: the order text is copied automatically. In the chat, press and hold the message field, choose “Paste” and send.",sendChat:"Send in chat",copyOrder:"Copy order text",copiedOrder:"Copied. Paste it into the chat"});
 
+Object.assign(T.ru, {fFirst:"Имя",fLast:"Фамилия",fEmail:"Электронная почта",fAddrIn:"Адрес пачкомата или адрес дома",hintIn:"Укажите адрес пачкомата (например, WAW123M) или адрес дома. Ближайший пачкомат мы подберём сами.",fill:"Заполните все обязательные поля",badMail:"Проверьте электронную почту",oFirst:"Имя",oLast:"Фамилия",oEmail:"Email"});
+Object.assign(T.uk, {fFirst:"Ім'я",fLast:"Прізвище",fEmail:"Електронна пошта",fAddrIn:"Адреса поштомата або адреса дому",hintIn:"Вкажіть адресу поштомата (наприклад, WAW123M) або адресу дому. Найближчий поштомат ми підберемо самі.",fill:"Заповніть усі обов'язкові поля",badMail:"Перевірте електронну пошту",oFirst:"Ім'я",oLast:"Прізвище",oEmail:"Email"});
+Object.assign(T.pl, {fFirst:"Imię",fLast:"Nazwisko",fEmail:"Adres e-mail",fAddrIn:"Adres paczkomatu lub adres domowy",hintIn:"Podaj adres paczkomatu (np. WAW123M) lub adres domowy. Najbliższy paczkomat wybierzemy sami.",fill:"Uzupełnij wszystkie wymagane pola",badMail:"Sprawdź adres e-mail",oFirst:"Imię",oLast:"Nazwisko",oEmail:"E-mail"});
+Object.assign(T.en, {fFirst:"First name",fLast:"Last name",fEmail:"Email",fAddrIn:"Parcel locker address or home address",hintIn:"Enter a parcel locker address (e.g. WAW123M) or your home address. We will pick the nearest locker ourselves.",fill:"Please fill in all required fields",badMail:"Please check your email",oFirst:"First name",oLast:"Last name",oEmail:"Email"});
+
 /* ====== СОСТОЯНИЕ / STATE ====== */
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#08080a"); tg.setBackgroundColor("#08080a"); } catch (e) {} }
 const $ = s => document.querySelector(s);
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const S = {lang: load("lang", null), age: load("age", false), cart: load("cart", []), orders: load("orders", []), form: load("form", {name: "", phone: "", delivery: "inpost", address: "", pay: "cod", note: ""}), last: load("last", ""), view: "home", cat: "all", q: "", pid: null, ml: 0, mg: 0};
+const S = {lang: load("lang", null), age: load("age", false), cart: load("cart", []), orders: load("orders", []), form: load("form", {first: "", last: "", email: "", phone: "", delivery: "inpost", address: "", pay: "cod", note: "", promo: ""}), bad: [], last: load("last", ""), view: "home", cat: "all", q: "", pid: null, ml: 0, mg: 0};
 const t = k => T[S.lang][k];
 const money = n => n + " zł";
 const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
@@ -173,7 +179,8 @@ const f = (str, o) => str.replace(/\{(\w+)\}/g, (m, k) => o[k]);
 const bulkOn = () => cartCount() >= BULK_QTY;
 const unit = i => { const p = PRODUCTS.find(x => x.id === i.id); return bulkOn() && p.bulk && p.bulk < i.price ? p.bulk : i.price; };
 const cartTotal = () => S.cart.reduce((a, i) => a + i.qty * unit(i), 0);
-if (!S.form.name && user) S.form.name = [user.first_name, user.last_name].filter(Boolean).join(" ");
+if (S.form.first === undefined) { const pp = (S.form.name || "").trim().split(/\s+/); S.form.first = pp[0] || ""; S.form.last = pp.slice(1).join(" "); S.form.email = S.form.email || ""; }
+if (!S.form.first && user) { S.form.first = user.first_name || ""; S.form.last = S.form.last || user.last_name || ""; }
 
 /* Реферал: ссылка вида t.me/бот/shop?startapp=ref_ID-username */
 const REF_SELF = user ? "ref_" + user.id + (user.username ? "-" + user.username : "") : null;
@@ -265,13 +272,15 @@ function vProfile(){
 }
 
 function vCheckout(){
-  const F = S.form, fld = (k, ph, type) => `<input class="fld" data-f="${k}" type="${type || "text"}" placeholder="${ph}" value="${(F[k] || "").replace(/"/g, "&quot;")}">`;
+  const F = S.form, inp = F.delivery === "inpost", pick = F.delivery === "pickup";
+  const fld = (k, ph, type) => `<input class="fld ${S.bad.indexOf(k) >= 0 ? "bad" : ""}" data-f="${k}" type="${type || "text"}" placeholder="${ph}" value="${(F[k] || "").replace(/"/g, "&quot;")}">`;
+  const row = (k, label, type) => `<div class="lbl">${label}</div>${fld(k, label, type)}`;
   const opts = (arr, key) => `<div class="opts" style="margin-bottom:6px">${arr.map(o => `<button class="chip ${F[key] === o ? "on" : ""}" data-a="opt" data-v="${key}:${o}">${t((key === "delivery" ? "d_" : "p_") + o)}</button>`).join("")}</div>`;
   return `<button class="back" data-a="go" data-v="cart">‹ ${t("cart")}</button>
-  <div class="box"><div class="lbl" style="margin-top:0">${t("fName")}</div>${fld("name", t("fName"))}
-  <div class="lbl">${t("fPhone")}</div>${fld("phone", "+48 ...", "tel")}
+  <div class="box"><div class="lbl" style="margin-top:0">${t("fFirst")}</div>${fld("first", t("fFirst"))}
+  ${row("last", t("fLast"))}${row("email", t("fEmail"), "email")}${row("phone", t("fPhone"), "tel")}
   <div class="lbl">${t("fDelivery")}</div>${opts(["inpost", "courier", "pickup"], "delivery")}
-  ${F.delivery !== "pickup" ? `<div class="lbl">${t("fAddress")}</div>${fld("address", t("fAddress"))}` : ""}
+  ${pick ? "" : `<div class="lbl">${inp ? t("fAddrIn") : t("fAddress")}</div>${fld("address", inp ? t("fAddrIn") : t("fAddress"))}${inp ? `<div class="sub" style="margin-top:6px">${t("hintIn")}</div>` : ""}`}
   <div class="lbl">${t("fPay")}</div>${opts(["cod", "blik", "transfer"], "pay")}
   <div class="lbl">${t("fNote")}</div>${fld("note", t("fNote"))}
   <div class="lbl">${t("fPromo")}</div>${fld("promo", t("fPromo"))}</div>
@@ -327,22 +336,28 @@ document.addEventListener("click", e => {
   else if (a === "share") shareLink();
 });
 document.addEventListener("change", e => { if (e.target.dataset.a === "lang") { S.lang = e.target.value; save("lang", S.lang); render(); } });
-document.addEventListener("input", e => { if (e.target.dataset.f) { S.form[e.target.dataset.f] = e.target.value; save("form", S.form); return; } if (e.target.id === "q") { S.q = e.target.value; $("#grid").innerHTML = cards(filtered()); } });
+document.addEventListener("input", e => { if (e.target.dataset.f) { S.form[e.target.dataset.f] = e.target.value; save("form", S.form); S.bad = S.bad.filter(k => k !== e.target.dataset.f); e.target.classList.remove("bad"); return; } if (e.target.id === "q") { S.q = e.target.value; $("#grid").innerHTML = cards(filtered()); } });
 
 function sendOrder(){
-  const F = S.form;
+  const F = S.form, pick = F.delivery === "pickup";
   if (!S.cart.length) return;
-  if (!F.name.trim() || !F.phone.trim() || (F.delivery !== "pickup" && !F.address.trim())) return toast(t("fill"));
+  const bad = [];
+  if (!F.first.trim()) bad.push("first");
+  if (!F.last.trim()) bad.push("last");
+  if (!F.phone.trim() || F.phone.replace(/\D/g, "").length < 9) bad.push("phone");
+  if (!pick && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(F.email.trim())) bad.push("email");
+  if (!pick && !F.address.trim()) bad.push("address");
+  if (bad.length) { S.bad = bad; render(); return toast(bad.length === 1 && bad[0] === "email" && F.email.trim() ? t("badMail") : t("fill")); }
+  S.bad = [];
   const lines = S.cart.map(i => {
     const p = PRODUCTS.find(x => x.id === i.id), u = unit(i);
     return "• " + (p.brand ? p.brand + " " : "") + p.name + ", " + i.ml + " " + t("oMl") + ", " + i.mg + " " + t("oMg") + " × " + i.qty + " = " + (u * i.qty) + " " + CURRENCY;
   });
   const bulk = S.cart.some(i => unit(i) < i.price);
   const text = [t("oTitle"), "", lines.join("\n"), "", bulk ? f(t("oBulk"), {q: BULK_QTY}) : null, t("oTotal") + ": " + cartTotal() + " " + CURRENCY, "",
-    t("oName") + ": " + F.name, t("oPhone") + ": " + F.phone, t("oDelivery") + ": " + t("d_" + F.delivery),
-    F.delivery !== "pickup" ? t("oAddress") + ": " + F.address : null, t("oPay") + ": " + t("p_" + F.pay),
-    F.note.trim() ? t("oNote") + ": " + F.note : null,
-    (F.promo || "").trim() ? t("oPromo") + ": " + F.promo : null, refTxt()].filter(x => x !== null).join("\n");
+    t("oFirst") + ": " + F.first.trim(), t("oLast") + ": " + F.last.trim(), F.email.trim() ? t("oEmail") + ": " + F.email.trim() : null, t("oPhone") + ": " + F.phone.trim(),
+    t("oDelivery") + ": " + t("d_" + F.delivery), !pick ? t("oAddress") + ": " + F.address.trim() : null, t("oPay") + ": " + t("p_" + F.pay),
+    F.note.trim() ? t("oNote") + ": " + F.note : null, (F.promo || "").trim() ? t("oPromo") + ": " + F.promo : null, refTxt()].filter(x => x !== null).join("\n");
   S.orders.push({date: new Date().toLocaleDateString(), count: cartCount(), total: cartTotal()});
   save("orders", S.orders); S.cart = []; save("cart", S.cart);
   S.last = text; save("last", text); S.view = "done"; render(); window.scrollTo(0, 0);
