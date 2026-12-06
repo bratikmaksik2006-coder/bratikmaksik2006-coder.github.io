@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shop</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08080a;--card:#121216;--chip:#17171c;--text:#f4f4f6;--hint:#8b8b96;--pink:#ff3d8f;--line:rgba(255,255,255,.1);--disp:"Unbounded",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+button,select,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer}
+.hide{display:none!important}
+.disp{font-family:var(--disp);font-weight:800;letter-spacing:-.3px}
+.logo{font:800 22px var(--disp);color:var(--pink);letter-spacing:-.5px}
+.center{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center;gap:16px}
+.center h1{font:700 24px/1.2 var(--disp);margin:0}
+.center p{margin:0;color:var(--hint);max-width:300px}
+.btn{background:var(--pink);color:#fff;border-radius:16px;padding:15px 20px;font-weight:700;width:100%}
+.btn.ghost{background:var(--chip);color:var(--text)}
+.btn:active{opacity:.85}
+.stack{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px}
+header{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(8,8,10,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hr{display:flex;gap:8px}
+.pill,.ic{height:44px;border-radius:999px;background:var(--chip);display:flex;align-items:center;justify-content:center;position:relative}
+.pill{-webkit-appearance:none;appearance:none;padding:0 16px;font-weight:600}
+.ic{width:44px}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.badge{position:absolute;top:-2px;right:-2px;background:var(--pink);color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:0 6px;min-width:18px;line-height:18px}
+.hero{margin:16px;padding:24px 20px;border-radius:22px;border:1px solid var(--line);background:radial-gradient(circle at 85% 0%,rgba(255,61,143,.35),transparent 55%),var(--card)}
+.hero .disp{font-size:26px;line-height:1.15;margin-bottom:8px}
+.hero p{margin:0 0 18px;color:var(--hint)}
+.hero .btn{width:auto;padding:13px 26px}
+.sec{font-size:18px;padding:8px 16px 0}
+.sbox{padding:14px 16px 0}
+.sbox input{width:100%;background:var(--chip);border-radius:14px;padding:13px 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px}
+.chip{padding:9px 16px;border-radius:999px;background:var(--chip);white-space:nowrap;font-size:14px;color:var(--hint)}
+.chip.on{background:var(--pink);color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.pic{position:relative;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(160deg,#241420,#0a0a0d);overflow:hidden}
+.card .pic{height:150px}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.info{padding:10px 12px 13px}
+.name{font-weight:700;font-size:15px}
+.sub{color:var(--hint);font-size:13px}
+.price{font:700 15px var(--disp);margin-top:6px}
+.back{display:block;padding:16px;color:var(--hint)}
+.big{aspect-ratio:1/1;margin:0 16px;border-radius:22px;border:1px solid var(--line);font-size:90px}
+.body{padding:18px 16px}
+.ttl{font-size:26px;line-height:1.2;margin:6px 0 14px}
+.bigp{font-size:34px;margin-bottom:6px}
+.stock{color:var(--pink);font-weight:600}
+.lbl{margin:18px 0 8px;color:var(--hint);font-size:14px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.list{padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;align-items:center;gap:12px}
+.row .pic{height:60px;width:60px;border-radius:12px;font-size:26px;flex:none}
+.grow{flex:1;min-width:0}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:32px;height:32px;border-radius:50%;background:var(--chip);font-size:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 16px}
+.total{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:14px}
+.total b{font:700 20px var(--disp)}
+.empty{text-align:center;color:var(--hint);padding:64px 24px}
+.pf{display:flex;align-items:center;gap:14px}
+.avatar{width:56px;height:56px;border-radius:50%;background:var(--pink);display:flex;align-items:center;justify-content:center;font:700 22px var(--disp)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(8,8,10,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:4}
+nav button{flex:1;padding:10px 0 9px;font-size:11px;color:var(--hint);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.on{color:var(--pink)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--pink);color:#fff;font-weight:600;padding:10px 18px;border-radius:999px;font-size:14px;z-index:9}
+</style>
+</head>
+<body>
+
+<div id="sLang" class="center hide">
+  <div class="logo"></div>
+  <div class="stack">
+    <button class="btn ghost" data-a="setlang" data-v="ru">Русский</button>
+    <button class="btn ghost" data-a="setlang" data-v="uk">Українська</button>
+    <button class="btn ghost" data-a="setlang" data-v="pl">Polski</button>
+    <button class="btn ghost" data-a="setlang" data-v="en">English</button>
+  </div>
+</div>
+
+<div id="sAge" class="center hide">
+  <div class="logo"></div>
+  <h1 id="ageQ"></h1>
+  <p id="ageT"></p>
+  <div class="stack">
+    <button class="btn" id="ageYes" data-a="yes"></button>
+    <button class="btn ghost" id="ageNo" data-a="no"></button>
+  </div>
+</div>
+
+<div id="sApp" class="hide">
+  <header id="hdr"></header>
+  <main id="view"></main>
+  <nav id="nav"></nav>
+</div>
+<div id="layer"></div>
+
+<script>
+/* ====== НАСТРОЙКИ / SETTINGS ====== */
+const SHOP = "Akva_shop";         // Название вашего магазина (показывается розовым сверху)
+const CURRENCY = "PLN";
+const OWNER = "akvochka17";      // Ваш username в Telegram без @
+// Товары: cat = fruit | sweet | tobacco | menthol; brand - необязательно
+const PRODUCTS = [
+  {id:1, name:"Mango Ice",       brand:"", cat:"fruit",   icon:"🥭", sizes:[{ml:10,price:25},{ml:30,price:59}], strengths:[0,3,6,12]},
+  {id:2, name:"Strawberry Cloud",brand:"", cat:"fruit",   icon:"🍓", sizes:[{ml:10,price:25},{ml:30,price:59}], strengths:[0,3,6,12]},
+  {id:3, name:"Blueberry Mint",  brand:"", cat:"menthol", icon:"🫐", sizes:[{ml:10,price:27},{ml:30,price:62}], strengths:[0,3,6,12]},
+  {id:4, name:"Vanilla Custard", brand:"", cat:"sweet",   icon:"🍮", sizes:[{ml:10,price:26},{ml:30,price:60}], strengths:[0,3,6]},
+  {id:5, name:"Classic Tobacco", brand:"", cat:"tobacco", icon:"🍂", sizes:[{ml:10,price:24},{ml:30,price:55}], strengths:[3,6,12,18]},
+  {id:6, name:"Polar Menthol",   brand:"", cat:"menthol", icon:"❄️", sizes:[{ml:10,price:25},{ml:30,price:58}], strengths:[0,3,6,12]}
+];
+// Фото лежит рядом с index.html и называется как товар: маленькие буквы, пробел -> "-", .jpg (Mango Ice -> mango-ice.jpg)
+PRODUCTS.forEach(p => { p.img = p.img || p.name.toLowerCase().replace(/ /g, "-") + ".jpg"; });
+
+/* ====== ПЕРЕВОДЫ / TRANSLATIONS ====== */
+const T = {
+ru:{ageQ:"Вам есть 18 лет?",ageT:"Магазин доступен только совершеннолетним.",yes:"Да, мне 18+",no:"Нет",denied:"Доступ закрыт. Приложение только для 18+.",home:"Главная",catalog:"Каталог",cart:"Корзина",profile:"Профиль",all:"Все",fruit:"Фруктовые",sweet:"Десертные",tobacco:"Табачные",menthol:"Ментол",strength:"Крепость, мг/мл",size:"Объём",add:"В корзину",added:"Добавлено",empty:"Корзина пуста",emptyH:"Выберите товар в каталоге.",total:"Итого",checkout:"Оформить заказ",lang:"Язык",orders:"Мои заказы",noOrders:"Заказов пока нет.",from:"от",age:"Возраст 18+ подтверждён",user:"Гость",heroH:"Вкусы, которые запоминаются",heroT:"Жидкости для вейпа. Выберите вкус и крепость.",popular:"Популярное",search:"Поиск",stock:"В наличии",none:"Ничего не найдено"},
+uk:{ageQ:"Вам є 18 років?",ageT:"Магазин доступний лише повнолітнім.",yes:"Так, мені 18+",no:"Ні",denied:"Доступ закрито. Застосунок лише для 18+.",home:"Головна",catalog:"Каталог",cart:"Кошик",profile:"Профіль",all:"Усі",fruit:"Фруктові",sweet:"Десертні",tobacco:"Тютюнові",menthol:"Ментол",strength:"Міцність, мг/мл",size:"Об'єм",add:"До кошика",added:"Додано",empty:"Кошик порожній",emptyH:"Оберіть товар у каталозі.",total:"Разом",checkout:"Оформити замовлення",lang:"Мова",orders:"Мої замовлення",noOrders:"Замовлень поки немає.",from:"від",age:"Вік 18+ підтверджено",user:"Гість",heroH:"Смаки, що запам'ятовуються",heroT:"Рідини для вейпа. Оберіть смак і міцність.",popular:"Популярне",search:"Пошук",stock:"В наявності",none:"Нічого не знайдено"},
+pl:{ageQ:"Czy masz ukończone 18 lat?",ageT:"Sklep jest dostępny tylko dla osób pełnoletnich.",yes:"Tak, mam 18+",no:"Nie",denied:"Dostęp zamknięty. Aplikacja tylko dla osób 18+.",home:"Główna",catalog:"Katalog",cart:"Koszyk",profile:"Profil",all:"Wszystkie",fruit:"Owocowe",sweet:"Deserowe",tobacco:"Tytoniowe",menthol:"Mentol",strength:"Moc nikotyny, mg/ml",size:"Pojemność",add:"Do koszyka",added:"Dodano",empty:"Koszyk jest pusty",emptyH:"Wybierz produkt z katalogu.",total:"Razem",checkout:"Złóż zamówienie",lang:"Język",orders:"Moje zamówienia",noOrders:"Brak zamówień.",from:"od",age:"Wiek 18+ potwierdzony",user:"Gość",heroH:"Smaki, które zapadają w pamięć",heroT:"Liquidy do e-papierosów. Wybierz smak i moc.",popular:"Popularne",search:"Szukaj",stock:"Dostępny",none:"Nic nie znaleziono"},
+en:{ageQ:"Are you 18 or older?",ageT:"This shop is for adults only.",yes:"Yes, I'm 18+",no:"No",denied:"Access denied. This app is for 18+ only.",home:"Home",catalog:"Catalog",cart:"Cart",profile:"Profile",all:"All",fruit:"Fruit",sweet:"Dessert",tobacco:"Tobacco",menthol:"Menthol",strength:"Nicotine, mg/ml",size:"Size",add:"Add to cart",added:"Added",empty:"Your cart is empty",emptyH:"Pick something from the catalog.",total:"Total",checkout:"Place order",lang:"Language",orders:"My orders",noOrders:"No orders yet.",from:"from",age:"Age 18+ confirmed",user:"Guest",heroH:"Flavors you'll remember",heroT:"Vape liquids. Pick a flavor and strength.",popular:"Popular",search:"Search",stock:"In stock",none:"Nothing found"}
+};
+
+/* ====== СОСТОЯНИЕ / STATE ====== */
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#08080a"); tg.setBackgroundColor("#08080a"); } catch (e) {} }
+const $ = s => document.querySelector(s);
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const S = {lang: load("lang", null), age: load("age", false), cart: load("cart", []), orders: load("orders", []), view: "home", cat: "all", q: "", pid: null, ml: 0, mg: 0};
+const t = k => T[S.lang][k];
+const money = n => n + " zł";
+const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+const I = {
+  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  bag:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  home:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>',
+  catalog:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+  profile:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'
+};
+const pic = (p, cls) => `<div class="pic ${cls || ""}">${p.icon}<img src="${p.img}" alt="" onerror="this.remove()"></div>`;
+const cartCount = () => S.cart.reduce((a, i) => a + i.qty, 0);
+const cartTotal = () => S.cart.reduce((a, i) => a + i.qty * i.price, 0);
+function toast(m){ const d = document.createElement("div"); d.className = "toast"; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 1500); }
+
+/* ====== ЭКРАНЫ / SCREENS ====== */
+function route(){
+  ["#sLang","#sAge","#sApp"].forEach(s => $(s).classList.add("hide"));
+  if (!S.lang) return $("#sLang").classList.remove("hide");
+  document.documentElement.lang = S.lang;
+  if (!S.age){
+    $("#ageQ").textContent = t("ageQ"); $("#ageT").textContent = t("ageT");
+    $("#ageYes").textContent = t("yes"); $("#ageNo").textContent = t("no");
+    return $("#sAge").classList.remove("hide");
+  }
+  $("#sApp").classList.remove("hide"); render();
+}
+
+function cards(list){
+  if (!list.length) return `<div class="empty" style="grid-column:1/-1">${t("none")}</div>`;
+  return list.map(p => `<button class="card" data-a="open" data-v="${p.id}">${pic(p)}
+    <div class="info"><div class="name">${p.name}</div><div class="sub">${p.brand ? p.brand + " · " : ""}${t(p.cat)}</div>
+    <div class="price">${t("from")} ${money(Math.min(...p.sizes.map(s => s.price)))}</div></div></button>`).join("");
+}
+const filtered = () => PRODUCTS.filter(p => (S.cat === "all" || p.cat === S.cat) && (p.name + " " + p.brand).toLowerCase().includes(S.q.toLowerCase()));
+
+function render(){
+  $("#hdr").innerHTML = `<div class="logo">${SHOP}</div><div class="hr">
+    <select class="pill" data-a="lang">${["ru","uk","pl","en"].map(l => `<option value="${l}" ${S.lang === l ? "selected" : ""}>${l.toUpperCase()}</option>`).join("")}</select>
+    <button class="ic" data-a="search">${I.search}</button>
+    <button class="ic" data-a="go" data-v="cart">${I.bag}${cartCount() ? `<span class="badge">${cartCount()}</span>` : ""}</button></div>`;
+  const on = S.view === "product" ? "catalog" : S.view;
+  $("#nav").innerHTML = ["home","catalog","cart","profile"].map(k => `<button class="${on === k ? "on" : ""}" data-a="go" data-v="${k}">${k === "cart" ? I.bag : I[k]}${t(k)}</button>`).join("");
+  $("#view").innerHTML = ({home: vHome, catalog: vCatalog, product: vProduct, cart: vCart, profile: vProfile})[S.view]();
+}
+
+function vHome(){
+  return `<section class="hero"><div class="disp">${t("heroH")}</div><p>${t("heroT")}</p><button class="btn" data-a="go" data-v="catalog">${t("catalog")}</button></section>
+  <div class="sec disp">${t("popular")}</div><div class="grid">${cards(PRODUCTS.slice(0, 4))}</div>`;
+}
+function vCatalog(){
+  return `<div class="sbox"><input id="q" placeholder="${t("search")}" value="${S.q}"></div>
+  <div class="chips">${["all","fruit","sweet","tobacco","menthol"].map(c => `<button class="chip ${S.cat === c ? "on" : ""}" data-a="cat" data-v="${c}">${t(c)}</button>`).join("")}</div>
+  <div class="grid" id="grid">${cards(filtered())}</div>`;
+}
+function vProduct(){
+  const p = PRODUCTS.find(x => x.id === S.pid), price = p.sizes.find(s => s.ml === S.ml).price;
+  return `<button class="back" data-a="go" data-v="catalog">‹ ${t("catalog")}</button>${pic(p, "big")}
+  <div class="body"><div class="sub">${p.brand ? p.brand + " · " : ""}${t(p.cat)}</div><h1 class="disp ttl">${p.name}</h1>
+  <div class="bigp disp">${money(price)}</div><div class="stock">● ${t("stock")}</div>
+  <div class="lbl">${t("size")}</div><div class="opts">${p.sizes.map(s => `<button class="chip ${s.ml === S.ml ? "on" : ""}" data-a="ml" data-v="${s.ml}">${s.ml} ml</button>`).join("")}</div>
+  <div class="lbl">${t("strength")}</div><div class="opts">${p.strengths.map(s => `<button class="chip ${s === S.mg ? "on" : ""}" data-a="mg" data-v="${s}">${s}</button>`).join("")}</div>
+  <button class="btn" style="margin-top:24px" data-a="add">${t("add")}</button></div>`;
+}
+function vCart(){
+  if (!S.cart.length) return `<div class="empty"><div class="disp" style="font-size:20px;color:var(--text);margin-bottom:6px">${t("empty")}</div>${t("emptyH")}</div>`;
+  return `<div class="list">${S.cart.map((i, n) => {
+    const p = PRODUCTS.find(x => x.id === i.id);
+    return `<div class="row">${pic(p)}<div class="grow"><div class="name">${p.name}</div><div class="sub">${i.ml} ml · ${i.mg} mg/ml</div><div class="price">${money(i.price * i.qty)}</div></div>
+    <div class="qty"><button data-a="qty" data-v="${n}:-1">−</button><b>${i.qty}</b><button data-a="qty" data-v="${n}:1">+</button></div></div>`;
+  }).join("")}</div>
+  <div class="box"><div class="total"><span>${t("total")}</span><b>${money(cartTotal())}</b></div><button class="btn" data-a="checkout">${t("checkout")}</button></div>`;
+}
+function vProfile(){
+  const name = user ? [user.first_name, user.last_name].filter(Boolean).join(" ") : t("user");
+  return `<div class="box pf"><div class="avatar">${name[0].toUpperCase()}</div><div><div class="name">${name}</div><div class="sub">${user && user.username ? "@" + user.username : ""}</div><div class="sub">✓ ${t("age")}</div></div></div>
+  <div class="box"><div class="name" style="margin-bottom:10px">${t("orders")}</div>${S.orders.length ? S.orders.slice().reverse().map(o => `<div class="sub" style="padding:8px 0;border-top:1px solid var(--line)">${o.date} · ${o.count} · <b style="color:var(--text)">${money(o.total)}</b></div>`).join("") : `<div class="sub">${t("noOrders")}</div>`}</div>`;
+}
+
+/* ====== ДЕЙСТВИЯ / ACTIONS ====== */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  if (a === "setlang") { S.lang = v; save("lang", v); route(); }
+  else if (a === "yes") { S.age = true; save("age", true); route(); }
+  else if (a === "no") { $("#ageT").textContent = t("denied"); $("#ageYes").classList.add("hide"); $("#ageNo").classList.add("hide"); }
+  else if (a === "go") { S.view = v; render(); window.scrollTo(0, 0); }
+  else if (a === "search") { S.view = "catalog"; render(); window.scrollTo(0, 0); $("#q").focus(); }
+  else if (a === "cat") { S.cat = v; render(); }
+  else if (a === "open") { const p = PRODUCTS.find(x => x.id === +v); S.pid = p.id; S.ml = p.sizes[0].ml; S.mg = p.strengths[0]; S.view = "product"; render(); window.scrollTo(0, 0); }
+  else if (a === "ml") { S.ml = +v; render(); }
+  else if (a === "mg") { S.mg = +v; render(); }
+  else if (a === "add") {
+    const p = PRODUCTS.find(x => x.id === S.pid), price = p.sizes.find(s => s.ml === S.ml).price;
+    const ex = S.cart.find(i => i.id === p.id && i.ml === S.ml && i.mg === S.mg);
+    if (ex) ex.qty++; else S.cart.push({id: p.id, ml: S.ml, mg: S.mg, price, qty: 1});
+    save("cart", S.cart); toast(t("added")); render();
+  }
+  else if (a === "qty") { const [n, d] = v.split(":").map(Number); S.cart[n].qty += d; if (S.cart[n].qty < 1) S.cart.splice(n, 1); save("cart", S.cart); render(); }
+  else if (a === "checkout") checkout();
+});
+document.addEventListener("change", e => { if (e.target.dataset.a === "lang") { S.lang = e.target.value; save("lang", S.lang); render(); } });
+document.addEventListener("input", e => { if (e.target.id === "q") { S.q = e.target.value; $("#grid").innerHTML = cards(filtered()); } });
+
+function checkout(){
+  // Текст заказа на языке, выбранном покупателем
+  const O = {
+    ru: {title: "Новый заказ", ml: "мл", mg: "мг/мл", total: "Итого", addr: "Адрес доставки и телефон: (напишите здесь)"},
+    uk: {title: "Нове замовлення", ml: "мл", mg: "мг/мл", total: "Разом", addr: "Адреса доставки та телефон: (напишіть тут)"},
+    pl: {title: "Nowe zamówienie", ml: "ml", mg: "mg/ml", total: "Razem", addr: "Adres dostawy i telefon: (wpisz tutaj)"},
+    en: {title: "New order", ml: "ml", mg: "mg/ml", total: "Total", addr: "Delivery address and phone: (write here)"}
+  }[S.lang];
+  const lines = S.cart.map(i => {
+    const p = PRODUCTS.find(x => x.id === i.id);
+    return "• " + p.name + ", " + i.ml + " " + O.ml + ", " + i.mg + " " + O.mg + " × " + i.qty + " = " + (i.price * i.qty) + " " + CURRENCY;
+  });
+  const text = O.title + "\n\n" + lines.join("\n") + "\n\n" + O.total + ": " + cartTotal() + " " + CURRENCY + "\n\n" + O.addr;
+  S.orders.push({date: new Date().toLocaleDateString(), count: cartCount(), total: cartTotal()});
+  save("orders", S.orders); S.cart = []; save("cart", S.cart);
+  S.view = "profile"; render();
+  const link = "https://t.me/" + OWNER + "?text=" + encodeURIComponent(text);
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, "_blank");
+}
+
+document.querySelectorAll(".logo").forEach(l => l.textContent = SHOP);
+route();
+</script>
+</body>
+</html>
