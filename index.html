@@ -119,7 +119,7 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 const BOT = "akva_shop_bot";      // Username бота без @
 const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
-const VERSION = "v11";            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
+const VERSION = "v12";            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
 const COD_FEE = 35;              // Доплата за наложенный платёж, zł
 const BULK_QTY = 3;              // От скольки банок действует цена bulk (у товара поле bulk)
 // Товары: cat = fruit | sweet | tobacco | menthol; brand - необязательно
@@ -162,6 +162,11 @@ Object.assign(T.ru, {eHint:"Все данные нужно писать на а�
 Object.assign(T.uk, {eHint:"Усі дані потрібно писати англійською (латинськими літерами), інакше замовлення не відправиться.",eEmpty:"Заповніть це поле.",eLatin:"Пишіть лише латинськими (англійськими) літерами, без українських та інших літер.",eName:"Допустимі лише літери (мінімум 2), без цифр і символів.",eMail:"Невірна пошта. Формат: name@gmail.com, без пробілів.",ePhone:"Невірний номер. Лише цифри, 9–15 цифр, бажано з кодом країни.",eAddr:"Вкажіть вулицю та номер будинку або код поштомата (потрібна хоча б одна цифра), латиницею.",ex:"Приклад:",tSub:"Товари",tCod:"Післяплата",codNote:"При післяплаті до замовлення додається +{n} zł.",oSub:"Товари",oCod:"Післяплата",p_cod:"Післяплата"});
 Object.assign(T.pl, {eHint:"Wszystkie dane wpisz po angielsku (alfabet łaciński), inaczej zamówienie nie zostanie wysłane.",eEmpty:"Uzupełnij to pole.",eLatin:"Używaj tylko liter łacińskich (angielskich), bez cyrylicy i innych alfabetów.",eName:"Dozwolone tylko litery (min. 2), bez cyfr i symboli.",eMail:"Nieprawidłowy e-mail. Format: name@gmail.com, bez spacji.",ePhone:"Nieprawidłowy numer. Tylko cyfry, 9–15 cyfr, najlepiej z numerem kierunkowym.",eAddr:"Podaj ulicę i numer domu lub kod paczkomatu (wymagana co najmniej jedna cyfra), alfabetem łacińskim.",ex:"Przykład:",tSub:"Produkty",tCod:"Płatność przy odbiorze",codNote:"Przy płatności przy odbiorze do zamówienia doliczamy +{n} zł.",oSub:"Produkty",oCod:"Płatność przy odbiorze",p_cod:"Płatność przy odbiorze"});
 Object.assign(T.en, {eHint:"Please fill in all details in English (Latin letters), otherwise the order cannot be sent.",eEmpty:"Please fill in this field.",eLatin:"Use English (Latin) letters only, no Cyrillic or other alphabets.",eName:"Letters only (at least 2), no digits or symbols.",eMail:"Invalid email. Format: name@gmail.com, no spaces.",ePhone:"Invalid phone number. Digits only, 9–15 digits, preferably with country code.",eAddr:"Enter street and house number or a locker code (at least one digit), in Latin letters.",ex:"Example:",tSub:"Items",tCod:"Cash on delivery",codNote:"Cash on delivery adds +{n} zł to the order.",oSub:"Items",oCod:"Cash on delivery fee",p_cod:"Cash on delivery"});
+
+Object.assign(T.ru, {hintIn:"Адрес пачкомата (улица и номер) или его код, либо адрес дома. Ниже обязательно укажите город или индекс (лучше оба). Ближайший пачкомат мы подберём сами.",eAddr:"Укажите улицу и номер дома или полный адрес пачкомата (улица и номер) либо его код.",eAddrC:"Укажите улицу и номер дома полностью.",eCity:"Только латинские буквы (минимум 2), без цифр.",eZip:"Индекс в формате 00-000 (5 цифр).",eCityZip:"Укажите город или почтовый индекс (лучше оба).",fCity:"Город",fZip:"Почтовый индекс",oCity:"Город",oZip:"Индекс"});
+Object.assign(T.uk, {hintIn:"Адреса поштомата (вулиця і номер) або його код, або адреса дому. Нижче обов'язково вкажіть місто або індекс (краще обидва). Найближчий поштомат ми підберемо самі.",eAddr:"Вкажіть вулицю і номер будинку або повну адресу поштомата (вулиця і номер) чи його код.",eAddrC:"Вкажіть вулицю і номер будинку повністю.",eCity:"Лише латинські літери (мінімум 2), без цифр.",eZip:"Індекс у форматі 00-000 (5 цифр).",eCityZip:"Вкажіть місто або поштовий індекс (краще обидва).",fCity:"Місто",fZip:"Поштовий індекс",oCity:"Місто",oZip:"Індекс"});
+Object.assign(T.pl, {hintIn:"Adres paczkomatu (ulica i numer) lub jego kod, albo adres domowy. Poniżej podaj miasto lub kod pocztowy (najlepiej oba). Najbliższy paczkomat wybierzemy sami.",eAddr:"Podaj ulicę i numer domu lub pełny adres paczkomatu (ulica i numer), albo jego kod.",eAddrC:"Podaj pełną ulicę i numer domu.",eCity:"Tylko litery łacińskie (min. 2), bez cyfr.",eZip:"Kod pocztowy w formacie 00-000 (5 cyfr).",eCityZip:"Podaj miasto lub kod pocztowy (najlepiej oba).",fCity:"Miasto",fZip:"Kod pocztowy",oCity:"Miasto",oZip:"Kod pocztowy"});
+Object.assign(T.en, {hintIn:"Parcel locker address (street and number) or locker code, or your home address. Below, please give the city or postal code (ideally both). We will pick the nearest locker ourselves.",eAddr:"Enter street and house number, or the full parcel locker address (street and number), or its code.",eAddrC:"Enter the full street and house number.",eCity:"Latin letters only (at least 2), no digits.",eZip:"Postal code format: 00-000 (5 digits).",eCityZip:"Enter the city or postal code (ideally both).",fCity:"City",fZip:"Postal code",oCity:"City",oZip:"Postal code"});
 
 /* ====== СОСТОЯНИЕ / STATE ====== */
 const tg = window.Telegram && Telegram.WebApp;
@@ -280,22 +285,32 @@ function vProfile(){
   ${invite()}<div class="box"><div class="name" style="margin-bottom:10px">${t("orders")}</div>${S.orders.length ? S.orders.slice().reverse().map(o => `<div class="sub" style="padding:8px 0;border-top:1px solid var(--line)">${o.date} · ${o.count} · <b style="color:var(--text)">${money(o.total)}</b></div>`).join("") : `<div class="sub">${t("noOrders")}</div>`}</div>`;
 }
 
-const FIELDS = ["first", "last", "email", "phone", "address"];
-const EX = {first: "Anna", last: "Kowalska", email: "name@gmail.com", phone: "+48 123 456 789", address: "Marszalkowska 10, Warszawa  /  WAW123M"};
+const FIELDS = ["first", "last", "email", "phone", "address", "city", "zip"];
+const fmtZip = z => { const d = (z || "").replace(/\s/g, ""); return /^\d{5}$/.test(d) ? d.slice(0, 2) + "-" + d.slice(2) : d; };
+const EX = {first: "Anna", last: "Kowalska", email: "name@gmail.com", phone: "+48 123 456 789", address: "Marszalkowska 10  /  WAW123M", city: "Warszawa", zip: "00-950"};
 const NONLAT = /(?![\p{Script=Latin}])\p{L}/u;
 const NAME_OK = /^\p{Script=Latin}+(?:[ '’\-]\p{Script=Latin}+)*$/u;
 const ADDR_BAD = /[^\p{Script=Latin}0-9\s.,\-\/'’#()]/u;
 function check(k, v){
   v = (v || "").trim();
   if (!FIELDS.includes(k)) return "";
-  if ((k === "email" || k === "address") && S.form.delivery === "pickup" && !v) return "";
+  const pick = S.form.delivery === "pickup", inp = S.form.delivery === "inpost";
+  if (pick && (k === "email" || k === "address" || k === "city" || k === "zip")) return "";
   const m = key => t(key) + " " + t("ex") + " " + EX[k];
+  if (k === "city" && !v) return (S.form.zip || "").trim() ? "" : m("eCityZip");
+  if (k === "zip" && !v) return "";
   if (!v) return t("eEmpty");
   if (NONLAT.test(v)) return m("eLatin");
   if (k === "first" || k === "last") return v.length >= 2 && NAME_OK.test(v) ? "" : m("eName");
   if (k === "email") return /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$/.test(v) ? "" : m("eMail");
   if (k === "phone") return /^\+?\d{9,15}$/.test(v.replace(/[\s\-()]/g, "")) ? "" : m("ePhone");
-  if (k === "address") return v.length >= 5 && /\d/.test(v) && !ADDR_BAD.test(v) ? "" : m("eAddr");
+  if (k === "city") return v.length >= 2 && /^\p{Script=Latin}+(?:[ '’.\-]\p{Script=Latin}+)*$/u.test(v) ? "" : m("eCity");
+  if (k === "zip") return /^\d{2}-?\d{3}$/.test(v.replace(/\s/g, "")) ? "" : m("eZip");
+  if (k === "address") {
+    const code = /^[A-Za-z]{3}\d{2,3}[A-Za-z]{1,2}$/.test(v.replace(/\s/g, "")), locker = inp && code;
+    const street = !code && v.length >= 5 && /\p{L}{3,}/u.test(v) && /\d/.test(v) && !ADDR_BAD.test(v);
+    return locker || street ? "" : m(inp ? "eAddr" : "eAddrC");
+  }
   return "";
 }
 function setErr(k, msg){
@@ -315,7 +330,7 @@ function vCheckout(){
   <div class="box"><div class="lbl" style="margin-top:0">${t("fFirst")}</div>${fld("first", t("fFirst"))}
   ${row("last", t("fLast"))}${row("email", t("fEmail"), "email")}${row("phone", t("fPhone"), "tel")}
   <div class="lbl">${t("fDelivery")}</div>${opts(["inpost", "courier", "pickup"], "delivery")}
-  ${pick ? "" : `<div class="lbl">${inp ? t("fAddrIn") : t("fAddress")}</div>${fld("address", inp ? t("fAddrIn") : t("fAddress"))}${inp ? `<div class="sub" style="margin-top:6px">${t("hintIn")}</div>` : ""}`}
+  ${pick ? "" : `<div class="lbl">${inp ? t("fAddrIn") : t("fAddress")}</div>${fld("address", inp ? t("fAddrIn") : t("fAddress"))}${inp ? `<div class="sub" style="margin-top:6px">${t("hintIn")}</div>` : ""}${row("city", t("fCity"))}${row("zip", t("fZip"))}`}
   <div class="lbl">${t("fPay")}</div>${opts(["cod", "blik", "transfer"], "pay")}${F.pay === "cod" ? `<div class="sub" style="margin-top:6px">${f(t("codNote"), {n: COD_FEE})}</div>` : ""}
   <div class="lbl">${t("fNote")}</div><input class="fld" data-f="note" placeholder="${t("fNote")}" value="${(F.note || "").replace(/"/g, "&quot;")}">
   <div class="lbl">${t("fPromo")}</div><input class="fld" data-f="promo" placeholder="${t("fPromo")}" value="${(F.promo || "").replace(/"/g, "&quot;")}"></div>
@@ -372,9 +387,9 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => {
   if (e.target.dataset.a === "lang") { S.lang = e.target.value; S.err = {}; save("lang", S.lang); render(); }
-  else if (e.target.dataset.f) setErr(e.target.dataset.f, check(e.target.dataset.f, e.target.value));
+  else if (e.target.dataset.f) { const k = e.target.dataset.f; setErr(k, check(k, e.target.value)); if (k === "zip" && S.err.city) setErr("city", check("city", S.form.city)); }
 });
-document.addEventListener("input", e => { if (e.target.dataset.f) { const k = e.target.dataset.f; S.form[k] = e.target.value; save("form", S.form); if (S.err[k]) setErr(k, check(k, e.target.value)); return; } if (e.target.id === "q") { S.q = e.target.value; $("#grid").innerHTML = cards(filtered()); } });
+document.addEventListener("input", e => { if (e.target.dataset.f) { const k = e.target.dataset.f; S.form[k] = e.target.value; save("form", S.form); if (S.err[k]) setErr(k, check(k, e.target.value)); if (k === "zip" && S.err.city) setErr("city", check("city", S.form.city)); return; } if (e.target.id === "q") { S.q = e.target.value; $("#grid").innerHTML = cards(filtered()); } });
 
 function sendOrder(){
   const F = S.form, pick = F.delivery === "pickup";
@@ -390,7 +405,7 @@ function sendOrder(){
   const text = [t("oTitle"), "", lines.join("\n"), "", bulk ? f(t("oBulk"), {q: BULK_QTY}) : null,
     cod ? t("oSub") + ": " + cartTotal() + " " + CURRENCY : null, cod ? t("oCod") + ": +" + cod + " " + CURRENCY : null, t("oTotal") + ": " + tot + " " + CURRENCY, "",
     t("oFirst") + ": " + F.first.trim(), t("oLast") + ": " + F.last.trim(), F.email.trim() ? t("oEmail") + ": " + F.email.trim() : null, t("oPhone") + ": " + F.phone.trim(),
-    t("oDelivery") + ": " + t("d_" + F.delivery), !pick ? t("oAddress") + ": " + F.address.trim() : null, t("oPay") + ": " + t("p_" + F.pay),
+    t("oDelivery") + ": " + t("d_" + F.delivery), !pick ? t("oAddress") + ": " + F.address.trim() : null, !pick && (F.city || "").trim() ? t("oCity") + ": " + F.city.trim() : null, !pick && (F.zip || "").trim() ? t("oZip") + ": " + fmtZip(F.zip) : null, t("oPay") + ": " + t("p_" + F.pay),
     F.note.trim() ? t("oNote") + ": " + F.note : null, (F.promo || "").trim() ? t("oPromo") + ": " + F.promo : null, refTxt()].filter(x => x !== null).join("\n");
   S.orders.push({date: new Date().toLocaleDateString(), count: cartCount(), total: tot});
   save("orders", S.orders); S.cart = []; save("cart", S.cart); S.err = {};
