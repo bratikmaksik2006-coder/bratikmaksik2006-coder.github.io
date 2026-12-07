@@ -80,6 +80,7 @@ nav button.on{color:var(--pink)}
 .tag{display:inline-block;background:rgba(255,61,143,.15);color:var(--pink);border-radius:14px;padding:7px 13px;font-size:13px;font-weight:600;margin-top:10px}
 .fld{width:100%;background:var(--chip);border-radius:14px;padding:13px 16px}
 .fld.bad{outline:1.5px solid var(--pink)}
+.err{color:var(--pink);font-size:13px;margin:6px 2px 0}
 </style>
 </head>
 <body>
@@ -118,7 +119,8 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 const BOT = "akva_shop_bot";      // Username бота без @
 const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
-const VERSION = "v10";            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
+const VERSION = "v11";            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
+const COD_FEE = 35;              // Доплата за наложенный платёж, zł
 const BULK_QTY = 3;              // От скольки банок действует цена bulk (у товара поле bulk)
 // Товары: cat = fruit | sweet | tobacco | menthol; brand - необязательно
 const PRODUCTS = [
@@ -156,13 +158,18 @@ Object.assign(T.uk, {fFirst:"Ім'я",fLast:"Прізвище",fEmail:"Елек�
 Object.assign(T.pl, {fFirst:"Imię",fLast:"Nazwisko",fEmail:"Adres e-mail",fAddrIn:"Adres paczkomatu lub adres domowy",hintIn:"Podaj adres paczkomatu (np. WAW123M) lub adres domowy. Najbliższy paczkomat wybierzemy sami.",fill:"Uzupełnij wszystkie wymagane pola",badMail:"Sprawdź adres e-mail",oFirst:"Imię",oLast:"Nazwisko",oEmail:"E-mail"});
 Object.assign(T.en, {fFirst:"First name",fLast:"Last name",fEmail:"Email",fAddrIn:"Parcel locker address or home address",hintIn:"Enter a parcel locker address (e.g. WAW123M) or your home address. We will pick the nearest locker ourselves.",fill:"Please fill in all required fields",badMail:"Please check your email",oFirst:"First name",oLast:"Last name",oEmail:"Email"});
 
+Object.assign(T.ru, {eHint:"Все данные нужно писать на английском (латиницей), иначе заказ не отправится.",eEmpty:"Заполните это поле.",eLatin:"Пишите только латинскими (английскими) буквами, без русских и других букв.",eName:"Допустимы только буквы (минимум 2), без цифр и символов.",eMail:"Неверная почта. Формат: name@gmail.com, без пробелов.",ePhone:"Неверный номер. Только цифры, 9–15 цифр, лучше с кодом страны.",eAddr:"Укажите улицу и номер дома или код пачкомата (нужна хотя бы одна цифра), латиницей.",ex:"Пример:",tSub:"Товары",tCod:"Наложенный платёж",codNote:"При наложенном платеже к заказу добавляется +{n} zł.",oSub:"Товары",oCod:"Наложенный платёж",p_cod:"Наложенный платёж"});
+Object.assign(T.uk, {eHint:"Усі дані потрібно писати англійською (латинськими літерами), інакше замовлення не відправиться.",eEmpty:"Заповніть це поле.",eLatin:"Пишіть лише латинськими (англійськими) літерами, без українських та інших літер.",eName:"Допустимі лише літери (мінімум 2), без цифр і символів.",eMail:"Невірна пошта. Формат: name@gmail.com, без пробілів.",ePhone:"Невірний номер. Лише цифри, 9–15 цифр, бажано з кодом країни.",eAddr:"Вкажіть вулицю та номер будинку або код поштомата (потрібна хоча б одна цифра), латиницею.",ex:"Приклад:",tSub:"Товари",tCod:"Післяплата",codNote:"При післяплаті до замовлення додається +{n} zł.",oSub:"Товари",oCod:"Післяплата",p_cod:"Післяплата"});
+Object.assign(T.pl, {eHint:"Wszystkie dane wpisz po angielsku (alfabet łaciński), inaczej zamówienie nie zostanie wysłane.",eEmpty:"Uzupełnij to pole.",eLatin:"Używaj tylko liter łacińskich (angielskich), bez cyrylicy i innych alfabetów.",eName:"Dozwolone tylko litery (min. 2), bez cyfr i symboli.",eMail:"Nieprawidłowy e-mail. Format: name@gmail.com, bez spacji.",ePhone:"Nieprawidłowy numer. Tylko cyfry, 9–15 cyfr, najlepiej z numerem kierunkowym.",eAddr:"Podaj ulicę i numer domu lub kod paczkomatu (wymagana co najmniej jedna cyfra), alfabetem łacińskim.",ex:"Przykład:",tSub:"Produkty",tCod:"Płatność przy odbiorze",codNote:"Przy płatności przy odbiorze do zamówienia doliczamy +{n} zł.",oSub:"Produkty",oCod:"Płatność przy odbiorze",p_cod:"Płatność przy odbiorze"});
+Object.assign(T.en, {eHint:"Please fill in all details in English (Latin letters), otherwise the order cannot be sent.",eEmpty:"Please fill in this field.",eLatin:"Use English (Latin) letters only, no Cyrillic or other alphabets.",eName:"Letters only (at least 2), no digits or symbols.",eMail:"Invalid email. Format: name@gmail.com, no spaces.",ePhone:"Invalid phone number. Digits only, 9–15 digits, preferably with country code.",eAddr:"Enter street and house number or a locker code (at least one digit), in Latin letters.",ex:"Example:",tSub:"Items",tCod:"Cash on delivery",codNote:"Cash on delivery adds +{n} zł to the order.",oSub:"Items",oCod:"Cash on delivery fee",p_cod:"Cash on delivery"});
+
 /* ====== СОСТОЯНИЕ / STATE ====== */
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#08080a"); tg.setBackgroundColor("#08080a"); } catch (e) {} }
 const $ = s => document.querySelector(s);
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const S = {lang: load("lang", null), age: load("age", false), cart: load("cart", []), orders: load("orders", []), form: load("form", {first: "", last: "", email: "", phone: "", delivery: "inpost", address: "", pay: "cod", note: "", promo: ""}), bad: [], last: load("last", ""), view: "home", cat: "all", q: "", pid: null, ml: 0, mg: 0};
+const S = {lang: load("lang", null), age: load("age", false), cart: load("cart", []), orders: load("orders", []), form: load("form", {first: "", last: "", email: "", phone: "", delivery: "inpost", address: "", pay: "cod", note: "", promo: ""}), err: {}, last: load("last", ""), view: "home", cat: "all", q: "", pid: null, ml: 0, mg: 0};
 const t = k => T[S.lang][k];
 const money = n => n + " zł";
 const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
@@ -179,6 +186,8 @@ const f = (str, o) => str.replace(/\{(\w+)\}/g, (m, k) => o[k]);
 const bulkOn = () => cartCount() >= BULK_QTY;
 const unit = i => { const p = PRODUCTS.find(x => x.id === i.id); return bulkOn() && p.bulk && p.bulk < i.price ? p.bulk : i.price; };
 const cartTotal = () => S.cart.reduce((a, i) => a + i.qty * unit(i), 0);
+const codFee = () => S.form.pay === "cod" ? COD_FEE : 0;
+const orderTotal = () => cartTotal() + (S.cart.length ? codFee() : 0);
 if (S.form.first === undefined) { const pp = (S.form.name || "").trim().split(/\s+/); S.form.first = pp[0] || ""; S.form.last = pp.slice(1).join(" "); S.form.email = S.form.email || ""; }
 if (!S.form.first && user) { S.form.first = user.first_name || ""; S.form.last = S.form.last || user.last_name || ""; }
 
@@ -271,20 +280,46 @@ function vProfile(){
   ${invite()}<div class="box"><div class="name" style="margin-bottom:10px">${t("orders")}</div>${S.orders.length ? S.orders.slice().reverse().map(o => `<div class="sub" style="padding:8px 0;border-top:1px solid var(--line)">${o.date} · ${o.count} · <b style="color:var(--text)">${money(o.total)}</b></div>`).join("") : `<div class="sub">${t("noOrders")}</div>`}</div>`;
 }
 
+const FIELDS = ["first", "last", "email", "phone", "address"];
+const EX = {first: "Anna", last: "Kowalska", email: "name@gmail.com", phone: "+48 123 456 789", address: "Marszalkowska 10, Warszawa  /  WAW123M"};
+const NONLAT = /(?![\p{Script=Latin}])\p{L}/u;
+const NAME_OK = /^\p{Script=Latin}+(?:[ '’\-]\p{Script=Latin}+)*$/u;
+const ADDR_BAD = /[^\p{Script=Latin}0-9\s.,\-\/'’#()]/u;
+function check(k, v){
+  v = (v || "").trim();
+  if (!FIELDS.includes(k)) return "";
+  if ((k === "email" || k === "address") && S.form.delivery === "pickup" && !v) return "";
+  const m = key => t(key) + " " + t("ex") + " " + EX[k];
+  if (!v) return t("eEmpty");
+  if (NONLAT.test(v)) return m("eLatin");
+  if (k === "first" || k === "last") return v.length >= 2 && NAME_OK.test(v) ? "" : m("eName");
+  if (k === "email") return /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$/.test(v) ? "" : m("eMail");
+  if (k === "phone") return /^\+?\d{9,15}$/.test(v.replace(/[\s\-()]/g, "")) ? "" : m("ePhone");
+  if (k === "address") return v.length >= 5 && /\d/.test(v) && !ADDR_BAD.test(v) ? "" : m("eAddr");
+  return "";
+}
+function setErr(k, msg){
+  S.err[k] = msg;
+  const el = document.querySelector('[data-e="' + k + '"]'), inp = document.querySelector('[data-f="' + k + '"]');
+  if (el) { el.textContent = msg; el.style.display = msg ? "block" : "none"; }
+  if (inp) inp.classList.toggle("bad", !!msg);
+}
 function vCheckout(){
   const F = S.form, inp = F.delivery === "inpost", pick = F.delivery === "pickup";
-  const fld = (k, ph, type) => `<input class="fld ${S.bad.indexOf(k) >= 0 ? "bad" : ""}" data-f="${k}" type="${type || "text"}" placeholder="${ph}" value="${(F[k] || "").replace(/"/g, "&quot;")}">`;
+  const fld = (k, ph, type) => `<input class="fld ${S.err[k] ? "bad" : ""}" data-f="${k}" type="${type || "text"}" autocomplete="off" autocapitalize="${k === "email" ? "none" : "words"}" placeholder="${ph}" value="${(F[k] || "").replace(/"/g, "&quot;")}"><div class="err" data-e="${k}" style="display:${S.err[k] ? "block" : "none"}">${S.err[k] || ""}</div>`;
   const row = (k, label, type) => `<div class="lbl">${label}</div>${fld(k, label, type)}`;
-  const opts = (arr, key) => `<div class="opts" style="margin-bottom:6px">${arr.map(o => `<button class="chip ${F[key] === o ? "on" : ""}" data-a="opt" data-v="${key}:${o}">${t((key === "delivery" ? "d_" : "p_") + o)}</button>`).join("")}</div>`;
+  const opts = (arr, key) => `<div class="opts" style="margin-bottom:6px">${arr.map(o => `<button class="chip ${F[key] === o ? "on" : ""}" data-a="opt" data-v="${key}:${o}">${t((key === "delivery" ? "d_" : "p_") + o)}${o === "cod" ? " +" + COD_FEE + " zł" : ""}</button>`).join("")}</div>`;
+  const line = (a, b) => `<div class="total" style="font-weight:500;font-size:15px;margin-bottom:8px"><span>${a}</span><span>${b}</span></div>`;
   return `<button class="back" data-a="go" data-v="cart">‹ ${t("cart")}</button>
+  <div class="tag" style="display:block;margin:0 16px">${t("eHint")}</div>
   <div class="box"><div class="lbl" style="margin-top:0">${t("fFirst")}</div>${fld("first", t("fFirst"))}
   ${row("last", t("fLast"))}${row("email", t("fEmail"), "email")}${row("phone", t("fPhone"), "tel")}
   <div class="lbl">${t("fDelivery")}</div>${opts(["inpost", "courier", "pickup"], "delivery")}
   ${pick ? "" : `<div class="lbl">${inp ? t("fAddrIn") : t("fAddress")}</div>${fld("address", inp ? t("fAddrIn") : t("fAddress"))}${inp ? `<div class="sub" style="margin-top:6px">${t("hintIn")}</div>` : ""}`}
-  <div class="lbl">${t("fPay")}</div>${opts(["cod", "blik", "transfer"], "pay")}
-  <div class="lbl">${t("fNote")}</div>${fld("note", t("fNote"))}
-  <div class="lbl">${t("fPromo")}</div>${fld("promo", t("fPromo"))}</div>
-  <div class="box"><div class="total"><span>${t("total")}</span><b>${money(cartTotal())}</b></div><button class="btn" data-a="send">${t("send")}</button></div>`;
+  <div class="lbl">${t("fPay")}</div>${opts(["cod", "blik", "transfer"], "pay")}${F.pay === "cod" ? `<div class="sub" style="margin-top:6px">${f(t("codNote"), {n: COD_FEE})}</div>` : ""}
+  <div class="lbl">${t("fNote")}</div><input class="fld" data-f="note" placeholder="${t("fNote")}" value="${(F.note || "").replace(/"/g, "&quot;")}">
+  <div class="lbl">${t("fPromo")}</div><input class="fld" data-f="promo" placeholder="${t("fPromo")}" value="${(F.promo || "").replace(/"/g, "&quot;")}"></div>
+  <div class="box">${F.pay === "cod" ? line(t("tSub"), money(cartTotal())) + line(t("tCod"), "+" + money(COD_FEE)) : ""}<div class="total"><span>${t("total")}</span><b>${money(orderTotal())}</b></div><button class="btn" data-a="send">${t("send")}</button></div>`;
 }
 
 const esc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -335,31 +370,30 @@ document.addEventListener("click", e => {
   else if (a === "copyorder") copyText(S.last, t("copiedOrder"));
   else if (a === "share") shareLink();
 });
-document.addEventListener("change", e => { if (e.target.dataset.a === "lang") { S.lang = e.target.value; save("lang", S.lang); render(); } });
-document.addEventListener("input", e => { if (e.target.dataset.f) { S.form[e.target.dataset.f] = e.target.value; save("form", S.form); S.bad = S.bad.filter(k => k !== e.target.dataset.f); e.target.classList.remove("bad"); return; } if (e.target.id === "q") { S.q = e.target.value; $("#grid").innerHTML = cards(filtered()); } });
+document.addEventListener("change", e => {
+  if (e.target.dataset.a === "lang") { S.lang = e.target.value; S.err = {}; save("lang", S.lang); render(); }
+  else if (e.target.dataset.f) setErr(e.target.dataset.f, check(e.target.dataset.f, e.target.value));
+});
+document.addEventListener("input", e => { if (e.target.dataset.f) { const k = e.target.dataset.f; S.form[k] = e.target.value; save("form", S.form); if (S.err[k]) setErr(k, check(k, e.target.value)); return; } if (e.target.id === "q") { S.q = e.target.value; $("#grid").innerHTML = cards(filtered()); } });
 
 function sendOrder(){
   const F = S.form, pick = F.delivery === "pickup";
   if (!S.cart.length) return;
-  const bad = [];
-  if (!F.first.trim()) bad.push("first");
-  if (!F.last.trim()) bad.push("last");
-  if (!F.phone.trim() || F.phone.replace(/\D/g, "").length < 9) bad.push("phone");
-  if (!pick && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(F.email.trim())) bad.push("email");
-  if (!pick && !F.address.trim()) bad.push("address");
-  if (bad.length) { S.bad = bad; render(); return toast(bad.length === 1 && bad[0] === "email" && F.email.trim() ? t("badMail") : t("fill")); }
-  S.bad = [];
+  let first = null;
+  FIELDS.forEach(k => { const m = check(k, F[k]); setErr(k, m); if (m && !first) first = k; });
+  if (first) { const el = document.querySelector('[data-f="' + first + '"]'); if (el) el.scrollIntoView({block: "center", behavior: "smooth"}); return toast(t("fill")); }
   const lines = S.cart.map(i => {
     const p = PRODUCTS.find(x => x.id === i.id), u = unit(i);
     return "• " + (p.brand ? p.brand + " " : "") + p.name + ", " + i.ml + " " + t("oMl") + ", " + i.mg + " " + t("oMg") + " × " + i.qty + " = " + (u * i.qty) + " " + CURRENCY;
   });
-  const bulk = S.cart.some(i => unit(i) < i.price);
-  const text = [t("oTitle"), "", lines.join("\n"), "", bulk ? f(t("oBulk"), {q: BULK_QTY}) : null, t("oTotal") + ": " + cartTotal() + " " + CURRENCY, "",
+  const bulk = S.cart.some(i => unit(i) < i.price), cod = codFee(), tot = orderTotal();
+  const text = [t("oTitle"), "", lines.join("\n"), "", bulk ? f(t("oBulk"), {q: BULK_QTY}) : null,
+    cod ? t("oSub") + ": " + cartTotal() + " " + CURRENCY : null, cod ? t("oCod") + ": +" + cod + " " + CURRENCY : null, t("oTotal") + ": " + tot + " " + CURRENCY, "",
     t("oFirst") + ": " + F.first.trim(), t("oLast") + ": " + F.last.trim(), F.email.trim() ? t("oEmail") + ": " + F.email.trim() : null, t("oPhone") + ": " + F.phone.trim(),
     t("oDelivery") + ": " + t("d_" + F.delivery), !pick ? t("oAddress") + ": " + F.address.trim() : null, t("oPay") + ": " + t("p_" + F.pay),
     F.note.trim() ? t("oNote") + ": " + F.note : null, (F.promo || "").trim() ? t("oPromo") + ": " + F.promo : null, refTxt()].filter(x => x !== null).join("\n");
-  S.orders.push({date: new Date().toLocaleDateString(), count: cartCount(), total: cartTotal()});
-  save("orders", S.orders); S.cart = []; save("cart", S.cart);
+  S.orders.push({date: new Date().toLocaleDateString(), count: cartCount(), total: tot});
+  save("orders", S.orders); S.cart = []; save("cart", S.cart); S.err = {};
   S.last = text; save("last", text); S.view = "done"; render(); window.scrollTo(0, 0);
 }
 
