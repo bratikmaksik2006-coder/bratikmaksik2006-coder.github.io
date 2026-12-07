@@ -11,11 +11,16 @@
    "cat": "fruit",
    "icon": "🍓",
    "sizes": [
-    { "ml": 30, "price": 45 }
+    {
+     "ml": 30,
+     "price": 45
+    }
    ],
-   "strengths": [50],
+   "strengths": [
+    50
+   ],
    "bulk": 44,
-   "stock": true
+   "stock": false
   },
   {
    "id": 2,
@@ -24,9 +29,14 @@
    "cat": "fruit",
    "icon": "🍒",
    "sizes": [
-    { "ml": 30, "price": 45 }
+    {
+     "ml": 30,
+     "price": 45
+    }
    ],
-   "strengths": [50],
+   "strengths": [
+    50
+   ],
    "bulk": 44,
    "stock": true
   }
