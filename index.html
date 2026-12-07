@@ -119,7 +119,7 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 const BOT = "akva_shop_bot";      // Username бота без @
 const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
-const VERSION = "v12";            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
+const VERSION = "v13";            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
 const COD_FEE = 35;              // Доплата за наложенный платёж, zł
 const BULK_QTY = 3;              // От скольки банок действует цена bulk (у товара поле bulk)
 // Товары: cat = fruit | sweet | tobacco | menthol; brand - необязательно
@@ -168,6 +168,11 @@ Object.assign(T.uk, {hintIn:"Адреса поштомата (вулиця і н
 Object.assign(T.pl, {hintIn:"Adres paczkomatu (ulica i numer) lub jego kod, albo adres domowy. Poniżej podaj miasto lub kod pocztowy (najlepiej oba). Najbliższy paczkomat wybierzemy sami.",eAddr:"Podaj ulicę i numer domu lub pełny adres paczkomatu (ulica i numer), albo jego kod.",eAddrC:"Podaj pełną ulicę i numer domu.",eCity:"Tylko litery łacińskie (min. 2), bez cyfr.",eZip:"Kod pocztowy w formacie 00-000 (5 cyfr).",eCityZip:"Podaj miasto lub kod pocztowy (najlepiej oba).",fCity:"Miasto",fZip:"Kod pocztowy",oCity:"Miasto",oZip:"Kod pocztowy"});
 Object.assign(T.en, {hintIn:"Parcel locker address (street and number) or locker code, or your home address. Below, please give the city or postal code (ideally both). We will pick the nearest locker ourselves.",eAddr:"Enter street and house number, or the full parcel locker address (street and number), or its code.",eAddrC:"Enter the full street and house number.",eCity:"Latin letters only (at least 2), no digits.",eZip:"Postal code format: 00-000 (5 digits).",eCityZip:"Enter the city or postal code (ideally both).",fCity:"City",fZip:"Postal code",oCity:"City",oZip:"Postal code"});
 
+Object.assign(T.ru, {p_cash:"Наличные"});
+Object.assign(T.uk, {p_cash:"Готівка"});
+Object.assign(T.pl, {p_cash:"Gotówka"});
+Object.assign(T.en, {p_cash:"Cash"});
+
 /* ====== СОСТОЯНИЕ / STATE ====== */
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#08080a"); tg.setBackgroundColor("#08080a"); } catch (e) {} }
@@ -191,7 +196,9 @@ const f = (str, o) => str.replace(/\{(\w+)\}/g, (m, k) => o[k]);
 const bulkOn = () => cartCount() >= BULK_QTY;
 const unit = i => { const p = PRODUCTS.find(x => x.id === i.id); return bulkOn() && p.bulk && p.bulk < i.price ? p.bulk : i.price; };
 const cartTotal = () => S.cart.reduce((a, i) => a + i.qty * unit(i), 0);
-const codFee = () => S.form.pay === "cod" ? COD_FEE : 0;
+const payOpts = () => S.form.delivery === "pickup" ? ["cash", "blik"] : ["cod", "blik", "transfer"];
+if (!payOpts().includes(S.form.pay)) S.form.pay = payOpts()[0];
+const codFee = () => S.form.pay === "cod" && S.form.delivery !== "pickup" ? COD_FEE : 0;
 const orderTotal = () => cartTotal() + (S.cart.length ? codFee() : 0);
 if (S.form.first === undefined) { const pp = (S.form.name || "").trim().split(/\s+/); S.form.first = pp[0] || ""; S.form.last = pp.slice(1).join(" "); S.form.email = S.form.email || ""; }
 if (!S.form.first && user) { S.form.first = user.first_name || ""; S.form.last = S.form.last || user.last_name || ""; }
@@ -331,7 +338,7 @@ function vCheckout(){
   ${row("last", t("fLast"))}${row("email", t("fEmail"), "email")}${row("phone", t("fPhone"), "tel")}
   <div class="lbl">${t("fDelivery")}</div>${opts(["inpost", "courier", "pickup"], "delivery")}
   ${pick ? "" : `<div class="lbl">${inp ? t("fAddrIn") : t("fAddress")}</div>${fld("address", inp ? t("fAddrIn") : t("fAddress"))}${inp ? `<div class="sub" style="margin-top:6px">${t("hintIn")}</div>` : ""}${row("city", t("fCity"))}${row("zip", t("fZip"))}`}
-  <div class="lbl">${t("fPay")}</div>${opts(["cod", "blik", "transfer"], "pay")}${F.pay === "cod" ? `<div class="sub" style="margin-top:6px">${f(t("codNote"), {n: COD_FEE})}</div>` : ""}
+  <div class="lbl">${t("fPay")}</div>${opts(payOpts(), "pay")}${F.pay === "cod" ? `<div class="sub" style="margin-top:6px">${f(t("codNote"), {n: COD_FEE})}</div>` : ""}
   <div class="lbl">${t("fNote")}</div><input class="fld" data-f="note" placeholder="${t("fNote")}" value="${(F.note || "").replace(/"/g, "&quot;")}">
   <div class="lbl">${t("fPromo")}</div><input class="fld" data-f="promo" placeholder="${t("fPromo")}" value="${(F.promo || "").replace(/"/g, "&quot;")}"></div>
   <div class="box">${F.pay === "cod" ? line(t("tSub"), money(cartTotal())) + line(t("tCod"), "+" + money(COD_FEE)) : ""}<div class="total"><span>${t("total")}</span><b>${money(orderTotal())}</b></div><button class="btn" data-a="send">${t("send")}</button></div>`;
@@ -378,7 +385,7 @@ document.addEventListener("click", e => {
   }
   else if (a === "qty") { const [n, d] = v.split(":").map(Number); S.cart[n].qty += d; if (S.cart[n].qty < 1) S.cart.splice(n, 1); save("cart", S.cart); render(); }
   else if (a === "checkout") { if (!S.cart.length) return; S.view = "checkout"; render(); window.scrollTo(0, 0); }
-  else if (a === "opt") { const [k, val] = v.split(":"); S.form[k] = val; save("form", S.form); render(); }
+  else if (a === "opt") { const [k, val] = v.split(":"); S.form[k] = val; if (!payOpts().includes(S.form.pay)) S.form.pay = payOpts()[0]; save("form", S.form); render(); }
   else if (a === "send") sendOrder();
   else if (a === "copy") copyLink();
   else if (a === "chat") openOrderChat();
