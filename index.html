@@ -123,7 +123,7 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 const BOT = "akva_shop_bot";      // Username бота без @
 const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
-const VERSION = "v14";
+const VERSION = "v15";
 const GH_REPO = "bratikmaksik2006-coder/bratikmaksik2006-coder.github.io";   // Репозиторий сайта (для админ-панели)            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
 let COD_FEE = 35;              // Доплата за наложенный платёж, zł
 let BULK_QTY = 3;              // От скольки банок действует цена bulk (у товара поле bulk)
@@ -418,7 +418,7 @@ function adminInput(el){
   const d = el.dataset;
   if (d.ap) {
     const [i, k] = d.ap.split(":"), p = A.products[+i];
-    if (k === "stock" || k === "hidden") p[k] = el.checked;
+    if (k === "stock" || k === "hidden") { p[k] = el.checked; clearTimeout(autoT); autoT = setTimeout(ghSave, 700); }
     else if (k === "strengths") p.strengths = el.value.split(",").map(x => x.trim()).filter(x => x !== "" && !isNaN(+x)).map(Number);
     else if (k === "bulk") { if (el.value === "") delete p.bulk; else p.bulk = +el.value; }
     else p[k] = el.value;
@@ -429,7 +429,14 @@ function adminInput(el){
   return false;
 }
 function admStatus(m){ const e = $("#admStatus"); if (e) e.textContent = m; toast(m, 3000); }
+let saving = false, again = false, lastSha = null, autoT = null;
 async function ghSave(){
+  if (saving) { again = true; return; }
+  saving = true;
+  try { await ghSaveOnce(); } finally { saving = false; if (again) { again = false; ghSave(); } }
+}
+async function ghSaveOnce(){
+  if (!A) return;
   const token = load("ghtoken", "");
   if (!token) return admStatus("Сначала вставьте токен GitHub");
   for (const p of A.products) {
@@ -441,18 +448,22 @@ async function ghSave(){
   const data = {settings: {codFee: +A.settings.codFee, bulkQty: +A.settings.bulkQty}, products: A.products};
   const api = "https://api.github.com/repos/" + GH_REPO + "/contents/products.json";
   const hd = {Authorization: "Bearer " + token, Accept: "application/vnd.github+json"};
+  const getSha = async () => { const g = await fetch(api + "?t=" + Date.now(), {headers: hd, cache: "no-store"}); if (g.ok) return (await g.json()).sha; if (g.status === 404) return undefined; throw g.status; };
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 1))));
   admStatus("Сохраняю...");
   try {
-    let sha;
-    const g = await fetch(api + "?t=" + Date.now(), {headers: hd});
-    if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw g.status;
-    const put = await fetch(api, {method: "PUT", headers: Object.assign({"Content-Type": "application/json"}, hd),
-      body: JSON.stringify({message: "Update products", content: btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 1)))), sha})});
-    if (!put.ok) throw put.status;
+    let sha = lastSha !== null ? lastSha : await getSha();
+    for (let n = 0; ; n++) {
+      const put = await fetch(api, {method: "PUT", headers: Object.assign({"Content-Type": "application/json"}, hd), body: JSON.stringify({message: "Update products", content, sha})});
+      if (put.ok) { const r = await put.json(); lastSha = r && r.content ? r.content.sha : null; break; }
+      if ((put.status === 409 || put.status === 422) && n < 3) { await new Promise(r => setTimeout(r, 1200)); sha = await getSha(); continue; }
+      throw put.status;
+    }
     PRODUCTS = JSON.parse(JSON.stringify(A.products)); PRODUCTS.forEach(p => { p.img = imgName(p); });
     COD_FEE = data.settings.codFee; BULK_QTY = data.settings.bulkQty;
     admStatus("Сохранено. Для всех покупателей изменения появятся через 1–2 минуты.");
   } catch (e) {
+    lastSha = null;
     admStatus(e === 401 ? "Токен неверный или истёк. Создайте новый." : e === 403 ? "У токена нет прав. Нужно: Contents — Read and write." : e === 404 ? "Репозиторий не найден. Проверьте, что токен выдан именно для него." : (e === 409 || e === 422) ? "Конфликт версий. Нажмите «Сохранить» ещё раз." : "Не удалось сохранить. Проверьте интернет и попробуйте снова.");
   }
 }
@@ -494,6 +505,7 @@ document.addEventListener("click", e => {
   else if (a === "share") shareLink();
 });
 document.addEventListener("change", e => {
+  if (isAdmin && A && adminInput(e.target)) return;
   if (e.target.dataset.a === "lang") { S.lang = e.target.value; S.err = {}; save("lang", S.lang); render(); }
   else if (e.target.dataset.f) { const k = e.target.dataset.f; setErr(k, check(k, e.target.value)); if (k === "zip" && S.err.city) setErr("city", check("city", S.form.city)); }
 });
