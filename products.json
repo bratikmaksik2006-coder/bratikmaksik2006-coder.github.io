@@ -1,7 +1,7 @@
 {
  "settings": {
   "codFee": 35,
-  "bulkQty": 3
+  "bulkQty": 2
  },
  "products": [
   {
@@ -19,8 +19,8 @@
    "strengths": [
     50
    ],
-   "bulk": 44,
-   "stock": false
+   "stock": true,
+   "bulk": 45
   },
   {
    "id": 2,
