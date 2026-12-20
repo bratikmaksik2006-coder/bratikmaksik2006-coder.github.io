@@ -123,14 +123,14 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 const BOT = "akva_shop_bot";      // Username бота без @
 const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
-const VERSION = "v15";
+const VERSION = "v17";
 const GH_REPO = "bratikmaksik2006-coder/bratikmaksik2006-coder.github.io";   // Репозиторий сайта (для админ-панели)            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
 let COD_FEE = 35;              // Доплата за наложенный платёж, zł
-let BULK_QTY = 3;              // От скольки банок действует цена bulk (у товара поле bulk)
+let BULK_QTY = 2;              // От скольки банок действует цена bulk (у товара поле bulk)
 // Товары: cat = fruit | sweet | tobacco | menthol; brand - необязательно
 let PRODUCTS = [
-  {id:1, name:"Strawberry Banana", brand:"ELFLIQ", cat:"fruit", icon:"🍓", sizes:[{ml:30,price:45}], strengths:[50], bulk:44},
-  {id:2, name:"Cherry",            brand:"ELFLIQ", cat:"fruit", icon:"🍒", sizes:[{ml:30,price:45}], strengths:[50], bulk:44}
+  {id:1, name:"Strawberry Banana", brand:"ELFLIQ", cat:"fruit", icon:"🍓", sizes:[{ml:30,price:50}], strengths:[50], bulk:45},
+  {id:2, name:"Cherry",            brand:"ELFLIQ", cat:"fruit", icon:"🍒", sizes:[{ml:30,price:50}], strengths:[50], bulk:45}
 ];
 // Фото лежит рядом с index.html и называется "бренд-название.jpg": маленькие буквы, пробел -> "-" (ELFLIQ Cherry -> elfliq-cherry.jpg)
 const imgName = p => ((p.brand ? p.brand + " " : "") + p.name).toLowerCase().replace(/ /g, "-") + ".jpg";
@@ -184,6 +184,11 @@ Object.assign(T.uk, {outStock:"Немає в наявності",admin:"Адмі
 Object.assign(T.pl, {outStock:"Brak w magazynie",admin:"Admin"});
 Object.assign(T.en, {outStock:"Out of stock",admin:"Admin"});
 
+Object.assign(T.ru, {lkTitle:"Пачкомат InPost",lkPh:"Код, город, индекс или адрес",lkFind:"Найти",lkNear:"Рядом со мной",lkNone:"Ничего не найдено. Проверьте написание или введите адрес вручную.",lkErr:"Не удалось загрузить пачкоматы. Введите адрес вручную.",lkGeo:"Нет доступа к геолокации. Введите город или адрес.",lkChange:"Изменить",lkManual:"Ввести адрес вручную",lkBackPick:"Выбрать пачкомат из списка",eLocker:"Выберите пачкомат или введите адрес вручную.",oLocker:"Пачкомат",lkLoading:"Ищу..."});
+Object.assign(T.uk, {lkTitle:"Поштомат InPost",lkPh:"Код, місто, індекс або адреса",lkFind:"Знайти",lkNear:"Поруч зі мною",lkNone:"Нічого не знайдено. Перевірте написання або введіть адресу вручну.",lkErr:"Не вдалося завантажити поштомати. Введіть адресу вручну.",lkGeo:"Немає доступу до геолокації. Введіть місто або адресу.",lkChange:"Змінити",lkManual:"Ввести адресу вручну",lkBackPick:"Обрати поштомат зі списку",eLocker:"Оберіть поштомат або введіть адресу вручну.",oLocker:"Поштомат",lkLoading:"Шукаю..."});
+Object.assign(T.pl, {lkTitle:"Paczkomat InPost",lkPh:"Kod, miasto, kod pocztowy lub adres",lkFind:"Szukaj",lkNear:"W pobliżu",lkNone:"Nic nie znaleziono. Sprawdź pisownię lub wpisz adres ręcznie.",lkErr:"Nie udało się wczytać paczkomatów. Wpisz adres ręcznie.",lkGeo:"Brak dostępu do lokalizacji. Wpisz miasto lub adres.",lkChange:"Zmień",lkManual:"Wpisz adres ręcznie",lkBackPick:"Wybierz paczkomat z listy",eLocker:"Wybierz paczkomat lub wpisz adres ręcznie.",oLocker:"Paczkomat",lkLoading:"Szukam..."});
+Object.assign(T.en, {lkTitle:"InPost parcel locker",lkPh:"Code, city, postal code or address",lkFind:"Search",lkNear:"Near me",lkNone:"Nothing found. Check the spelling or enter the address manually.",lkErr:"Could not load parcel lockers. Please enter the address manually.",lkGeo:"Location is not available. Enter a city or address.",lkChange:"Change",lkManual:"Enter address manually",lkBackPick:"Choose a parcel locker from the list",eLocker:"Choose a parcel locker or enter the address manually.",oLocker:"Parcel locker",lkLoading:"Searching..."});
+
 /* ====== СОСТОЯНИЕ / STATE ====== */
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#08080a"); tg.setBackgroundColor("#08080a"); } catch (e) {} }
@@ -211,6 +216,8 @@ const cartTotal = () => S.cart.reduce((a, i) => a + i.qty * unit(i), 0);
 const shown = () => PRODUCTS.filter(p => !p.hidden);
 const isAdmin = !!(user && user.username && user.username.toLowerCase() === OWNER.toLowerCase());
 let A = null;
+S.locker = load("locker", null); S.lres = []; S.lq = ""; S.lmsg = ""; S.lmanual = false;
+let LM = null;
 const payOpts = () => S.form.delivery === "pickup" ? ["cash", "blik"] : ["cod", "blik", "transfer"];
 if (!payOpts().includes(S.form.pay)) S.form.pay = payOpts()[0];
 const codFee = () => S.form.pay === "cod" && S.form.delivery !== "pickup" ? COD_FEE : 0;
@@ -270,6 +277,7 @@ function render(){
   $("#nav").innerHTML = (isAdmin ? ["home","catalog","cart","profile","admin"] : ["home","catalog","cart","profile"]).map(k => `<button class="${on === k ? "on" : ""}" data-a="go" data-v="${k}">${k === "cart" ? I.bag : I[k]}${t(k)}</button>`).join("");
   $("#view").innerHTML = ({home: vHome, catalog: vCatalog, product: vProduct, cart: vCart, checkout: vCheckout, done: vDone, admin: vAdmin, profile: vProfile})[S.view]();
   if (S.view === "profile") $("#view").insertAdjacentHTML("beforeend", `<div class="sub" style="text-align:center;padding:18px">${VERSION}</div>`);
+  if (S.view === "checkout") drawMap();
 }
 
 function vHome(){
@@ -318,6 +326,7 @@ function check(k, v){
   if (!FIELDS.includes(k)) return "";
   const pick = S.form.delivery === "pickup", inp = S.form.delivery === "inpost";
   if (pick && (k === "email" || k === "address" || k === "city" || k === "zip")) return "";
+  if (inp && !S.lmanual && (k === "address" || k === "city" || k === "zip")) return "";
   const m = key => t(key) + " " + t("ex") + " " + EX[k];
   if (k === "city" && !v) return (S.form.zip || "").trim() ? "" : m("eCityZip");
   if (k === "zip" && !v) return "";
@@ -352,7 +361,7 @@ function vCheckout(){
   <div class="box"><div class="lbl" style="margin-top:0">${t("fFirst")}</div>${fld("first", t("fFirst"))}
   ${row("last", t("fLast"))}${row("email", t("fEmail"), "email")}${row("phone", t("fPhone"), "tel")}
   <div class="lbl">${t("fDelivery")}</div>${opts(["inpost", "courier", "pickup"], "delivery")}
-  ${pick ? "" : `<div class="lbl">${inp ? t("fAddrIn") : t("fAddress")}</div>${fld("address", inp ? t("fAddrIn") : t("fAddress"))}${inp ? `<div class="sub" style="margin-top:6px">${t("hintIn")}</div>` : ""}${row("city", t("fCity"))}${row("zip", t("fZip"))}`}
+  ${pick ? "" : (inp && !S.lmanual) ? lockerBlock() : `${inp ? `<button class="chip" style="margin-top:10px" data-a="lk-picker">${t("lkBackPick")}</button>` : ""}<div class="lbl">${inp ? t("fAddrIn") : t("fAddress")}</div>${fld("address", inp ? t("fAddrIn") : t("fAddress"))}${inp ? `<div class="sub" style="margin-top:6px">${t("hintIn")}</div>` : ""}${row("city", t("fCity"))}${row("zip", t("fZip"))}`}
   <div class="lbl">${t("fPay")}</div>${opts(payOpts(), "pay")}${F.pay === "cod" ? `<div class="sub" style="margin-top:6px">${f(t("codNote"), {n: COD_FEE})}</div>` : ""}
   <div class="lbl">${t("fNote")}</div><input class="fld" data-f="note" placeholder="${t("fNote")}" value="${(F.note || "").replace(/"/g, "&quot;")}">
   <div class="lbl">${t("fPromo")}</div><input class="fld" data-f="promo" placeholder="${t("fPromo")}" value="${(F.promo || "").replace(/"/g, "&quot;")}"></div>
@@ -468,6 +477,77 @@ async function ghSaveOnce(){
   }
 }
 
+/* ====== ВЫБОР ПАЧКОМАТА INPOST ====== */
+const LK_API = "https://api-shipx-pl.easypack24.net/v1/points";
+const fmtDist = m => m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1) + " km";
+const mapPoint = p => ({name: p.name, line1: (p.address && p.address.line1) || "", line2: (p.address && p.address.line2) || "", lat: p.location && p.location.latitude, lon: p.location && p.location.longitude});
+const hav = (a, b, c, d) => { const r = x => x * Math.PI / 180, dA = r(c - a), dO = r(d - b); const h = Math.sin(dA / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(dO / 2) ** 2; return 12742000 * Math.asin(Math.sqrt(h)); };
+async function lkFetch(params){
+  const r = await fetch(LK_API + "?" + new URLSearchParams(Object.assign({type: "parcel_locker", per_page: "15"}, params)).toString());
+  if (!r.ok) throw new Error(r.status);
+  const d = await r.json();
+  return (d.items || []).map(mapPoint).filter(p => p.lat != null && p.lon != null);
+}
+async function lkSearch(q, near){
+  q = (q || "").trim(); S.lq = q;
+  if (!near && !q) return;
+  S.lmsg = t("lkLoading"); S.lres = []; render();
+  try {
+    let res = [], c = near || null;
+    const compact = q.replace(/\s/g, "");
+    if (!near && /^[A-Za-z]{3}\d{2,3}[A-Za-z]{1,2}$/.test(compact)) res = await lkFetch({name: compact.toUpperCase()});
+    else {
+      if (!c) {
+        try { const g = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pl&q=" + encodeURIComponent(q))).json(); if (g[0]) c = {lat: +g[0].lat, lon: +g[0].lon}; } catch (e) {}
+      }
+      if (c) res = await lkFetch({relative_point: c.lat + "," + c.lon, max_distance: "5000"});
+      else res = await lkFetch({city: q});
+    }
+    if (c) { res.forEach(p => { p.dist = hav(c.lat, c.lon, p.lat, p.lon); }); res.sort((a, b) => a.dist - b.dist); }
+    S.lres = res.slice(0, 15); S.lmsg = res.length ? "" : t("lkNone");
+  } catch (e) { S.lres = []; S.lmsg = t("lkErr"); }
+  render();
+}
+function lkNear(){
+  if (!navigator.geolocation) { S.lmsg = t("lkGeo"); return render(); }
+  navigator.geolocation.getCurrentPosition(p => lkSearch("", {lat: p.coords.latitude, lon: p.coords.longitude}), () => { S.lmsg = t("lkGeo"); render(); }, {timeout: 8000});
+}
+function lkPick(i){ const p = S.lres[i]; if (!p) return; S.locker = {name: p.name, line1: p.line1, line2: p.line2}; save("locker", S.locker); S.err.locker = ""; S.lres = []; S.lmsg = ""; render(); }
+function lockerList(){
+  return S.lres.map((p, i) => `<button class="row" style="width:100%;text-align:left;margin-top:8px" data-a="lk-pick" data-v="${i}"><div class="grow"><div class="name">${esc(p.name)}</div><div class="sub">${esc(p.line1)}, ${esc(p.line2)}${p.dist != null ? " · " + fmtDist(p.dist) : ""}</div></div></button>`).join("");
+}
+function lockerBlock(){
+  const L = S.locker;
+  if (L) return `<div class="lbl">${t("lkTitle")}</div><div class="row" style="margin-top:0"><div class="grow"><div class="name">${esc(L.name)}</div><div class="sub">${esc(L.line1)}, ${esc(L.line2)}</div></div><button class="chip" data-a="lk-change">${t("lkChange")}</button></div>`;
+  return `<div class="lbl">${t("lkTitle")}</div>
+  <div class="rowf"><input class="fld" id="lq" placeholder="${attr(t("lkPh"))}" value="${attr(S.lq)}" autocomplete="off"><button class="chip on" data-a="lk-search">${t("lkFind")}</button></div>
+  <button class="chip" data-a="lk-near">${t("lkNear")}</button>
+  ${S.lmsg ? `<div class="sub" style="margin-top:8px">${S.lmsg}</div>` : ""}
+  <div id="lmap" style="height:${S.lres.length ? 240 : 0}px;border-radius:14px;margin-top:10px;overflow:hidden"></div>
+  <div>${lockerList()}</div>
+  <div class="err" data-e="locker" style="display:${S.err.locker ? "block" : "none"}">${S.err.locker || ""}</div>
+  <button class="chip" style="margin-top:12px" data-a="lk-manual">${t("lkManual")}</button>`;
+}
+function loadLeaflet(){
+  return new Promise(res => {
+    if (window.L) return res();
+    const c = document.createElement("link"); c.rel = "stylesheet"; c.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"; document.head.appendChild(c);
+    const j = document.createElement("script"); j.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"; j.onload = () => res(); j.onerror = () => res(); document.head.appendChild(j);
+    setTimeout(res, 8000);
+  });
+}
+async function drawMap(){
+  if (!S.lres.length || S.locker || S.lmanual || !$("#lmap")) return;
+  await loadLeaflet();
+  const el = $("#lmap");
+  if (!window.L || !el || !S.lres.length) return;
+  if (LM) { try { LM.remove(); } catch (e) {} LM = null; }
+  LM = L.map(el).setView([S.lres[0].lat, S.lres[0].lon], 14);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap"}).addTo(LM);
+  S.lres.forEach((p, i) => L.circleMarker([p.lat, p.lon], {radius: 9, color: "#fff", weight: 2, fillColor: "#ff3d8f", fillOpacity: 1}).addTo(LM).on("click", () => lkPick(i)));
+  if (S.lres.length > 1) LM.fitBounds(S.lres.map(p => [p.lat, p.lon]), {padding: [24, 24], maxZoom: 16});
+}
+
 /* ====== ДЕЙСТВИЯ / ACTIONS ====== */
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a]"); if (!b) return;
@@ -491,9 +571,15 @@ document.addEventListener("click", e => {
   else if (a === "checkout") { if (!S.cart.length) return; S.view = "checkout"; render(); window.scrollTo(0, 0); }
   else if (a === "opt") { const [k, val] = v.split(":"); S.form[k] = val; if (!payOpts().includes(S.form.pay)) S.form.pay = payOpts()[0]; save("form", S.form); render(); }
   else if (a === "send") sendOrder();
-  else if (a === "adm-addsize") { A.products[+v].sizes.push({ml: 30, price: 45}); render(); }
+  else if (a === "lk-search") lkSearch($("#lq") ? $("#lq").value : S.lq);
+  else if (a === "lk-near") lkNear();
+  else if (a === "lk-pick") lkPick(+v);
+  else if (a === "lk-change") { S.locker = null; save("locker", null); S.lres = []; S.lmsg = ""; render(); }
+  else if (a === "lk-manual") { S.lmanual = true; render(); }
+  else if (a === "lk-picker") { S.lmanual = false; render(); }
+  else if (a === "adm-addsize") { A.products[+v].sizes.push({ml: 30, price: 50}); render(); }
   else if (a === "adm-delsize") { const [i, j] = v.split(":").map(Number); if (A.products[i].sizes.length > 1) A.products[i].sizes.splice(j, 1); render(); }
-  else if (a === "adm-addprod") { A.products.push({id: Math.max(0, ...A.products.map(p => p.id)) + 1, name: "New", brand: "", cat: "fruit", icon: "🧪", sizes: [{ml: 30, price: 45}], strengths: [50], stock: true}); render(); window.scrollTo(0, document.body.scrollHeight); }
+  else if (a === "adm-addprod") { A.products.push({id: Math.max(0, ...A.products.map(p => p.id)) + 1, name: "New", brand: "", cat: "fruit", icon: "🧪", sizes: [{ml: 30, price: 50}], strengths: [50], stock: true}); render(); window.scrollTo(0, document.body.scrollHeight); }
   else if (a === "adm-delprod") confirmDo("Удалить товар?", () => { A.products.splice(+v, 1); render(); });
   else if (a === "adm-token") { const x = ($("#tok").value || "").trim(); if (x) { save("ghtoken", x); render(); toast("Токен сохранён"); } }
   else if (a === "adm-deltoken") confirmDo("Удалить токен с этого телефона?", () => { try { localStorage.removeItem("ghtoken"); } catch (e) {} render(); });
@@ -509,23 +595,26 @@ document.addEventListener("change", e => {
   if (e.target.dataset.a === "lang") { S.lang = e.target.value; S.err = {}; save("lang", S.lang); render(); }
   else if (e.target.dataset.f) { const k = e.target.dataset.f; setErr(k, check(k, e.target.value)); if (k === "zip" && S.err.city) setErr("city", check("city", S.form.city)); }
 });
-document.addEventListener("input", e => { if (isAdmin && A && adminInput(e.target)) return; if (e.target.dataset.f) { const k = e.target.dataset.f; S.form[k] = e.target.value; save("form", S.form); if (S.err[k]) setErr(k, check(k, e.target.value)); if (k === "zip" && S.err.city) setErr("city", check("city", S.form.city)); return; } if (e.target.id === "q") { S.q = e.target.value; $("#grid").innerHTML = cards(filtered()); } });
+document.addEventListener("keydown", e => { if (e.target.id === "lq" && e.key === "Enter") { e.preventDefault(); lkSearch(e.target.value); } });
+document.addEventListener("input", e => { if (e.target.id === "lq") { S.lq = e.target.value; return; } if (isAdmin && A && adminInput(e.target)) return; if (e.target.dataset.f) { const k = e.target.dataset.f; S.form[k] = e.target.value; save("form", S.form); if (S.err[k]) setErr(k, check(k, e.target.value)); if (k === "zip" && S.err.city) setErr("city", check("city", S.form.city)); return; } if (e.target.id === "q") { S.q = e.target.value; $("#grid").innerHTML = cards(filtered()); } });
 
 function sendOrder(){
   const F = S.form, pick = F.delivery === "pickup";
   if (!S.cart.length) return;
   let first = null;
   FIELDS.forEach(k => { const m = check(k, F[k]); setErr(k, m); if (m && !first) first = k; });
-  if (first) { const el = document.querySelector('[data-f="' + first + '"]'); if (el) el.scrollIntoView({block: "center", behavior: "smooth"}); return toast(t("fill")); }
+  if (F.delivery === "inpost" && !S.lmanual && !S.locker) { setErr("locker", t("eLocker")); if (!first) first = "locker"; }
+  if (first) { const el = document.querySelector('[data-f="' + first + '"]') || $("#lq"); if (el) el.scrollIntoView({block: "center", behavior: "smooth"}); return toast(first === "locker" ? t("eLocker") : t("fill")); }
   const lines = S.cart.map(i => {
     const p = PRODUCTS.find(x => x.id === i.id), u = unit(i);
     return "• " + (p.brand ? p.brand + " " : "") + p.name + ", " + i.ml + " " + t("oMl") + ", " + i.mg + " " + t("oMg") + " × " + i.qty + " = " + (u * i.qty) + " " + CURRENCY;
   });
   const bulk = S.cart.some(i => unit(i) < i.price), cod = codFee(), tot = orderTotal();
+  const lockerSel = F.delivery === "inpost" && !S.lmanual && S.locker;
   const text = [t("oTitle"), "", lines.join("\n"), "", bulk ? f(t("oBulk"), {q: BULK_QTY}) : null,
     cod ? t("oSub") + ": " + cartTotal() + " " + CURRENCY : null, cod ? t("oCod") + ": +" + cod + " " + CURRENCY : null, t("oTotal") + ": " + tot + " " + CURRENCY, "",
     t("oFirst") + ": " + F.first.trim(), t("oLast") + ": " + F.last.trim(), F.email.trim() ? t("oEmail") + ": " + F.email.trim() : null, t("oPhone") + ": " + F.phone.trim(),
-    t("oDelivery") + ": " + t("d_" + F.delivery), !pick ? t("oAddress") + ": " + F.address.trim() : null, !pick && (F.city || "").trim() ? t("oCity") + ": " + F.city.trim() : null, !pick && (F.zip || "").trim() ? t("oZip") + ": " + fmtZip(F.zip) : null, t("oPay") + ": " + t("p_" + F.pay),
+    t("oDelivery") + ": " + t("d_" + F.delivery), lockerSel ? t("oLocker") + ": " + S.locker.name + " — " + S.locker.line1 + ", " + S.locker.line2 : null, !pick && !lockerSel ? t("oAddress") + ": " + F.address.trim() : null, !pick && !lockerSel && (F.city || "").trim() ? t("oCity") + ": " + F.city.trim() : null, !pick && !lockerSel && (F.zip || "").trim() ? t("oZip") + ": " + fmtZip(F.zip) : null, t("oPay") + ": " + t("p_" + F.pay),
     F.note.trim() ? t("oNote") + ": " + F.note : null, (F.promo || "").trim() ? t("oPromo") + ": " + F.promo : null, refTxt()].filter(x => x !== null).join("\n");
   S.orders.push({date: new Date().toLocaleDateString(), count: cartCount(), total: tot});
   save("orders", S.orders); S.cart = []; save("cart", S.cart); S.err = {};
