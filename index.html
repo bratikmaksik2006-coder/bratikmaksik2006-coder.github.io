@@ -147,7 +147,7 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 const BOT = "akva_shop_bot";      // Username бота без @
 const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
-const VERSION = "v21";
+const VERSION = "v22";
 const GH_REPO = "bratikmaksik2006-coder/bratikmaksik2006-coder.github.io";   // Репозиторий сайта (для админ-панели)            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
 let COD_FEE = 35;              // Доплата за наложенный платёж, zł
 let BULK_QTY = 2;              // От скольки банок действует цена bulk (у товара поле bulk)
@@ -250,7 +250,8 @@ const I = {
   profile:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
   admin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>'
 };
-const pic = (p, cls) => { const l = []; if (p.photo) l.push(p.photo); l.push(imgName(p)); (p.flavors || []).filter(flOk).slice(0, 4).forEach(x => l.push(flImg(p, x.name))); return `<div class="pic ${cls || ""}">${p.icon || ""}<img src="${l[0]}" data-s="${l.slice(1).join("|")}" alt="" onerror="imgErr(this)"></div>`; };
+const IMG_EXT = [".jpg", ".png", ".jpg.PNG", ".PNG", ".jpeg", ".JPG", ".jpg.png", ".JPEG"];
+const pic = (p, cls) => { const b = slug(pname(p)), l = []; if (p.photo) l.push(p.photo); IMG_EXT.forEach(e => l.push(b + e)); (p.flavors || []).filter(flOk).slice(0, 4).forEach(x => l.push(flImg(p, x.name))); return `<div class="pic ${cls || ""}">${p.icon || ""}<img src="${l[0]}" data-s="${l.slice(1).join("|")}" alt="" onerror="imgErr(this)"></div>`; };
 function imgErr(el){ const l = (el.dataset.s || "").split("|").filter(Boolean); if (l.length) { el.dataset.s = l.slice(1).join("|"); el.src = l[0]; } else el.remove(); }
 const inCart = (id, fl) => S.cart.filter(i => i.id === id && (i.fl || "") === fl).reduce((a, i) => a + i.qty, 0);
 const cartCount = () => S.cart.reduce((a, i) => a + i.qty, 0);
@@ -491,7 +492,7 @@ function vAdmin(){
     <button class="chip" style="margin-top:8px" data-a="adm-bulkfl" data-v="${i}">Добавить вкусы из списка</button>
     <label class="rowf" style="margin-top:18px"><input type="checkbox" data-ap="${i}:stock" ${p.stock !== false ? "checked" : ""}> Товар в наличии</label>
     <label class="rowf"><input type="checkbox" data-ap="${i}:hidden" ${p.hidden ? "checked" : ""}> Скрыть из магазина</label>
-    <div class="lbl">Главное фото товара</div><div class="rowf"><div class="pic adm">${attr(p.icon || "")}<img src="${attr(ADMPREV[p.id] || p.photo || imgName(p))}" alt="" onerror="this.remove()"></div><label class="chip on" style="cursor:pointer">Загрузить фото<input type="file" accept="image/*" data-photo="${i}" style="display:none"></label></div>
+    <div class="lbl">Главное фото товара</div><div class="rowf">${ADMPREV[p.id] ? `<div class="pic adm">${attr(p.icon || "")}<img src="${ADMPREV[p.id]}" alt=""></div>` : pic(p, "adm")}<label class="chip on" style="cursor:pointer">Загрузить фото<input type="file" accept="image/*" data-photo="${i}" style="display:none"></label></div>
     <div class="sub" style="margin:6px 0 8px">Выберите картинку из галереи. Она сразу загрузится на сайт и станет фото этого товара для всех вкусов.</div>
     <button class="chip" data-a="adm-delprod" data-v="${i}">Удалить товар</button></div>`).join("");
   return `<header><h2 class="disp" style="font-size:24px;margin:0">Админ</h2></header>${tokBox}
