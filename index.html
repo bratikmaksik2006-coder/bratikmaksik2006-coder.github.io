@@ -105,6 +105,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:#ff3d8f}
 .fl.on .dot{background:var(--pink)}
 .fl.off{color:var(--hint)}
 textarea.fld{resize:none}
+.pic.adm{width:72px;height:72px;border-radius:14px;font-size:30px;flex:none}
+.sh-f{padding:12px 16px 14px;border-top:1px solid var(--line)}
+.fl.on b{color:var(--pink)}
 </style>
 </head>
 <body>
@@ -143,7 +146,7 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 const BOT = "akva_shop_bot";      // Username бота без @
 const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
-const VERSION = "v18";
+const VERSION = "v20";
 const GH_REPO = "bratikmaksik2006-coder/bratikmaksik2006-coder.github.io";   // Репозиторий сайта (для админ-панели)            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
 let COD_FEE = 35;              // Доплата за наложенный платёж, zł
 let BULK_QTY = 2;              // От скольки банок действует цена bulk (у товара поле bulk)
@@ -223,10 +226,10 @@ Object.assign(T.uk, {lkTitle:"Поштомат InPost",lkPh:"Код, місто,
 Object.assign(T.pl, {lkTitle:"Paczkomat InPost",lkPh:"Kod, miasto, kod pocztowy lub adres",lkFind:"Szukaj",lkNear:"W pobliżu",lkNone:"Nic nie znaleziono. Sprawdź pisownię lub wpisz adres ręcznie.",lkErr:"Nie udało się wczytać paczkomatów. Wpisz adres ręcznie.",lkGeo:"Brak dostępu do lokalizacji. Wpisz miasto lub adres.",lkChange:"Zmień",lkManual:"Wpisz adres ręcznie",lkBackPick:"Wybierz paczkomat z listy",eLocker:"Wybierz paczkomat lub wpisz adres ręcznie.",oLocker:"Paczkomat",lkLoading:"Szukam..."});
 Object.assign(T.en, {lkTitle:"InPost parcel locker",lkPh:"Code, city, postal code or address",lkFind:"Search",lkNear:"Near me",lkNone:"Nothing found. Check the spelling or enter the address manually.",lkErr:"Could not load parcel lockers. Please enter the address manually.",lkGeo:"Location is not available. Enter a city or address.",lkChange:"Change",lkManual:"Enter address manually",lkBackPick:"Choose a parcel locker from the list",eLocker:"Choose a parcel locker or enter the address manually.",oLocker:"Parcel locker",lkLoading:"Searching..."});
 
-Object.assign(T.ru, {liquid:"Жидкости",disposable:"Одноразки",pod:"Поды",cartridge:"Картриджи",snus:"Снюс",flavor:"Вкус",pickFl:"Выбрать вкус",searchFl:"Поиск вкуса",left:"Осталось {n}",flavorsN:"Вкусов: {n}",maxQty:"Больше нет в наличии"});
-Object.assign(T.uk, {liquid:"Рідини",disposable:"Одноразки",pod:"Поди",cartridge:"Картриджі",snus:"Снюс",flavor:"Смак",pickFl:"Обрати смак",searchFl:"Пошук смаку",left:"Залишилось {n}",flavorsN:"Смаків: {n}",maxQty:"Більше немає в наявності"});
-Object.assign(T.pl, {liquid:"Liquidy",disposable:"Jednorazówki",pod:"Pody",cartridge:"Wkłady",snus:"Snus",flavor:"Smak",pickFl:"Wybierz smak",searchFl:"Szukaj smaku",left:"Zostało {n}",flavorsN:"Smaków: {n}",maxQty:"Brak większej ilości w magazynie"});
-Object.assign(T.en, {liquid:"Liquids",disposable:"Disposables",pod:"Pods",cartridge:"Cartridges",snus:"Snus",flavor:"Flavor",pickFl:"Choose flavor",searchFl:"Search flavors",left:"{n} left",flavorsN:"{n} flavors",maxQty:"No more in stock"});
+Object.assign(T.ru, {liquid:"Жидкости",disposable:"Одноразки",pod:"Поды",cartridge:"Картриджи",snus:"Снюс",flavor:"Вкус",pickFl:"Выбрать вкусы",searchFl:"Поиск вкуса",left:"Осталось {n}",flavorsN:"Вкусов: {n}",maxQty:"Больше нет в наличии"});
+Object.assign(T.uk, {liquid:"Рідини",disposable:"Одноразки",pod:"Поди",cartridge:"Картриджі",snus:"Снюс",flavor:"Смак",pickFl:"Обрати смаки",searchFl:"Пошук смаку",left:"Залишилось {n}",flavorsN:"Смаків: {n}",maxQty:"Більше немає в наявності"});
+Object.assign(T.pl, {liquid:"Liquidy",disposable:"Jednorazówki",pod:"Pody",cartridge:"Wkłady",snus:"Snus",flavor:"Smak",pickFl:"Wybierz smaki",searchFl:"Szukaj smaku",left:"Zostało {n}",flavorsN:"Smaków: {n}",maxQty:"Brak większej ilości w magazynie"});
+Object.assign(T.en, {liquid:"Liquids",disposable:"Disposables",pod:"Pods",cartridge:"Cartridges",snus:"Snus",flavor:"Flavor",pickFl:"Choose flavors",searchFl:"Search flavors",left:"{n} left",flavorsN:"{n} flavors",maxQty:"No more in stock"});
 
 /* ====== СОСТОЯНИЕ / STATE ====== */
 const tg = window.Telegram && Telegram.WebApp;
@@ -234,7 +237,7 @@ if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#08080a"); tg.setBac
 const $ = s => document.querySelector(s);
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const S = {lang: load("lang", null), age: load("age", false), cart: load("cart", []), orders: load("orders", []), form: load("form", {first: "", last: "", email: "", phone: "", delivery: "inpost", address: "", pay: "cod", note: "", promo: ""}), err: {}, last: load("last", ""), view: "home", cat: "all", q: "", pid: null, ml: 0, mg: 0, brand: "all", fl: null, fq: "", sheet: false};
+const S = {lang: load("lang", null), age: load("age", false), cart: load("cart", []), orders: load("orders", []), form: load("form", {first: "", last: "", email: "", phone: "", delivery: "inpost", address: "", pay: "cod", note: "", promo: ""}), err: {}, last: load("last", ""), view: "home", cat: "all", q: "", pid: null, ml: 0, mg: 0, brand: "all", fl: null, fq: "", sheet: false, pick: {}};
 const t = k => T[S.lang][k];
 const money = n => n + " zł";
 const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
@@ -246,7 +249,7 @@ const I = {
   profile:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
   admin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>'
 };
-const pic = (p, cls, fl) => { const l = []; if (fl) l.push(flImg(p, fl)); l.push(imgName(p)); (p.flavors || []).filter(flOk).slice(0, 4).forEach(x => l.push(flImg(p, x.name))); return `<div class="pic ${cls || ""}">${p.icon || ""}<img src="${l[0]}" data-s="${l.slice(1).join("|")}" alt="" onerror="imgErr(this)"></div>`; };
+const pic = (p, cls) => { const l = []; if (p.photo) l.push(p.photo); l.push(imgName(p)); (p.flavors || []).filter(flOk).slice(0, 4).forEach(x => l.push(flImg(p, x.name))); return `<div class="pic ${cls || ""}">${p.icon || ""}<img src="${l[0]}" data-s="${l.slice(1).join("|")}" alt="" onerror="imgErr(this)"></div>`; };
 function imgErr(el){ const l = (el.dataset.s || "").split("|").filter(Boolean); if (l.length) { el.dataset.s = l.slice(1).join("|"); el.src = l[0]; } else el.remove(); }
 const inCart = (id, fl) => S.cart.filter(i => i.id === id && (i.fl || "") === fl).reduce((a, i) => a + i.qty, 0);
 const cartCount = () => S.cart.reduce((a, i) => a + i.qty, 0);
@@ -314,8 +317,8 @@ function render(){
     <select class="pill" data-a="lang">${["ru","uk","pl","en"].map(l => `<option value="${l}" ${S.lang === l ? "selected" : ""}>${l.toUpperCase()}</option>`).join("")}</select>
     <button class="ic" data-a="search">${I.search}</button>
     <button class="ic" data-a="go" data-v="cart">${I.bag}${cartCount() ? `<span class="badge">${cartCount()}</span>` : ""}</button></div>`;
-  const on = S.view === "product" ? "catalog" : (S.view === "checkout" || S.view === "done") ? "cart" : S.view;
-  $("#nav").innerHTML = (isAdmin ? ["home","catalog","cart","profile","admin"] : ["home","catalog","cart","profile"]).map(k => `<button class="${on === k ? "on" : ""}" data-a="go" data-v="${k}">${k === "cart" ? I.bag : I[k]}${t(k)}</button>`).join("");
+  const on = S.view === "product" ? "home" : (S.view === "checkout" || S.view === "done") ? "cart" : S.view;
+  $("#nav").innerHTML = (isAdmin ? ["home","cart","profile","admin"] : ["home","cart","profile"]).map(k => `<button class="${on === k ? "on" : ""}" data-a="go" data-v="${k}">${k === "cart" ? I.bag : k === "home" ? I.catalog : I[k]}${k === "home" ? t("catalog") : t(k)}</button>`).join("");
   $("#view").innerHTML = ({home: vHome, catalog: vCatalog, product: vProduct, cart: vCart, checkout: vCheckout, done: vDone, admin: vAdmin, profile: vProfile})[S.view]();
   $("#layer").innerHTML = S.sheet && S.view === "product" ? sheetHTML() : "";
   document.body.style.overflow = S.sheet && S.view === "product" ? "hidden" : "";
@@ -323,10 +326,7 @@ function render(){
   if (S.view === "checkout") drawMap();
 }
 
-function vHome(){
-  return `<section class="hero"><div class="disp">${t("heroH")}</div><p>${t("heroT")}</p><button class="btn" data-a="go" data-v="catalog">${t("catalog")}</button></section>
-  <div class="sec disp">${t("popular")}</div><div class="grid">${cards(shown().slice(0, 4))}</div>`;
-}
+function vHome(){ return vCatalog(); }
 function vCatalog(){
   const inCat = shown().filter(p => S.cat === "all" || p.cat === S.cat), brands = [...new Set(inCat.map(p => p.brand).filter(Boolean))];
   return `<div class="sbox"><input id="q" placeholder="${t("search")}" value="${attr(S.q)}"></div>
@@ -335,27 +335,40 @@ function vCatalog(){
   <div class="grid" id="grid">${cards(filtered())}</div>`;
 }
 function vProduct(){
-  const p = PRODUCTS.find(x => x.id === S.pid), sz = hasSz(p) ? (p.sizes.find(s => s.ml === S.ml) || p.sizes[0]) : null, price = sz ? sz.price : (p.price || 0);
-  const fo = S.fl && hasFl(p) ? p.flavors.find(x => x.name === S.fl) : null, ok = pOk(p);
-  return `<button class="back" data-a="go" data-v="catalog">‹ ${t("catalog")}</button>${pic(p, "big", S.fl)}
+  const p = PRODUCTS.find(x => x.id === S.pid), sz = hasSz(p) ? (p.sizes.find(s => s.ml === S.ml) || p.sizes[0]) : null, price = sz ? sz.price : (p.price || 0), ok = pOk(p);
+  return `<button class="back" data-a="go" data-v="catalog">‹ ${t("catalog")}</button>${pic(p, "big")}
   <div class="body"><div class="sub">${t(p.cat)}</div><h1 class="disp ttl">${esc(pname(p))}</h1>
-  <div class="bigp disp">${money(price)}</div>${p.bulk && p.bulk < price ? `<div class="tag">${f(t("bulkNote"), {q: BULK_QTY, p: p.bulk})}</div>` : ""}<div class="stock" style="margin-top:10px${ok ? "" : ";color:var(--hint)"}">${ok ? "● " + t("stock") + (fo && lowQty(fo) ? " · " + f(t("left"), {n: fo.qty}) : "") : t("outStock")}</div>
-  ${hasFl(p) ? `<div class="lbl">${t("flavor")}</div><button class="pickbtn ${S.fl ? "sel" : ""}" data-a="flopen">${S.fl ? esc(S.fl) : "+ " + t("pickFl")}</button>` : ""}
+  <div class="bigp disp">${money(price)}</div>${p.bulk && p.bulk < price ? `<div class="tag">${f(t("bulkNote"), {q: BULK_QTY, p: p.bulk})}</div>` : ""}<div class="stock" style="margin-top:10px${ok ? "" : ";color:var(--hint)"}">${ok ? "● " + t("stock") : t("outStock")}</div>
   ${hasSz(p) ? `<div class="lbl">${t("size")}</div><div class="opts">${p.sizes.map(s => `<button class="chip ${s.ml === S.ml ? "on" : ""}" data-a="ml" data-v="${s.ml}">${s.ml} ml</button>`).join("")}</div>` : ""}
   ${p.strengths && p.strengths.length ? `<div class="lbl">${t("strength")}</div><div class="opts">${p.strengths.map(s => `<button class="chip ${s === S.mg ? "on" : ""}" data-a="mg" data-v="${s}">${s}</button>`).join("")}</div>` : ""}
-  ${ok ? `<button class="btn" style="margin-top:24px" data-a="add">${t("add")}</button>` : `<button class="btn ghost" style="margin-top:24px" disabled>${t("outStock")}</button>`}</div>`;
+  ${ok ? `<button class="btn" style="margin-top:24px" data-a="add">${hasFl(p) ? t("pickFl") : t("add")}</button>` : `<button class="btn ghost" style="margin-top:24px" disabled>${t("outStock")}</button>`}</div>`;
 }
 function flRows(p){
   const q = S.fq.toLowerCase(), rows = p.flavors.map((x, i) => ({x, i})).filter(r => r.x.name.toLowerCase().includes(q));
   if (!rows.length) return `<div class="empty">${t("none")}</div>`;
-  return rows.map(({x, i}) => { const ok = flOk(x); return `<button class="fl ${ok ? "" : "off"} ${S.fl === x.name ? "on" : ""}" data-a="${ok ? "flpick" : "flno"}" data-v="${i}"><span>${esc(x.name)}${!ok ? `<div class="sub">${t("outStock")}</div>` : lowQty(x) ? `<div class="sub">${f(t("left"), {n: x.qty})}</div>` : ""}</span><span class="dot"></span></button>`; }).join("");
+  return rows.map(({x, i}) => {
+    const ok = flOk(x), n = S.pick[x.name] || 0;
+    const ctl = !ok ? "" : n ? `<div class="qty"><button data-a="fldec" data-v="${i}">−</button><b>${n}</b><button data-a="flinc" data-v="${i}">+</button></div>` : `<div class="qty"><button data-a="flinc" data-v="${i}">+</button></div>`;
+    return `<div class="fl ${ok ? "" : "off"} ${n ? "on" : ""}"><span class="grow">${esc(x.name)}${!ok ? `<div class="sub">${t("outStock")}</div>` : lowQty(x) ? `<div class="sub">${f(t("left"), {n: x.qty})}</div>` : ""}</span>${ctl}</div>`;
+  }).join("");
+}
+function footHTML(){
+  const n = Object.values(S.pick).reduce((a, b) => a + b, 0);
+  return `<button class="btn" data-a="fladd" ${n ? "" : 'disabled style="opacity:.45"'}>${t("add")}${n ? " · " + n : ""}</button>`;
+}
+function refreshSheet(){
+  const p = PRODUCTS.find(x => x.id === S.pid), L = $("#fllist");
+  if (!p || !L) return;
+  const y = L.scrollTop; L.innerHTML = flRows(p); L.scrollTop = y;
+  $("#flfoot").innerHTML = footHTML();
 }
 function sheetHTML(){
   const p = PRODUCTS.find(x => x.id === S.pid);
   if (!p || !hasFl(p)) return "";
-  return `<div class="ov" data-a="flclose"></div><div class="sheet"><div class="sh-h">${pic(p, "", S.fl)}<div class="grow"><div class="sub">${esc(p.brand || "")}</div><div class="disp" style="font-size:20px">${t("pickFl")}</div></div><button class="ic" data-a="flclose">✕</button></div>
+  const spec = [S.ml ? S.ml + " ml" : "", S.mg ? S.mg + " mg/ml" : ""].filter(Boolean).join(" · ");
+  return `<div class="ov" data-a="flclose"></div><div class="sheet"><div class="sh-h">${pic(p, "")}<div class="grow"><div class="sub">${esc([p.brand || "", spec].filter(Boolean).join(" · "))}</div><div class="disp" style="font-size:20px">${t("pickFl")}</div></div><button class="ic" data-a="flclose">✕</button></div>
   <div class="sbox" style="padding:6px 16px 8px"><input id="fq" placeholder="${attr(t("searchFl"))}" value="${attr(S.fq)}" autocomplete="off"></div>
-  <div class="sh-list" id="fllist">${flRows(p)}</div></div>`;
+  <div class="sh-list" id="fllist">${flRows(p)}</div><div class="sh-f" id="flfoot">${footHTML()}</div></div>`;
 }
 function vCart(){
   if (!S.cart.length) return `<div class="empty"><div class="disp" style="font-size:20px;color:var(--text);margin-bottom:6px">${t("empty")}</div>${t("emptyH")}</div>`;
@@ -477,7 +490,8 @@ function vAdmin(){
     <button class="chip" style="margin-top:8px" data-a="adm-bulkfl" data-v="${i}">Добавить вкусы из списка</button>
     <label class="rowf" style="margin-top:18px"><input type="checkbox" data-ap="${i}:stock" ${p.stock !== false ? "checked" : ""}> Товар в наличии</label>
     <label class="rowf"><input type="checkbox" data-ap="${i}:hidden" ${p.hidden ? "checked" : ""}> Скрыть из магазина</label>
-    <div class="sub" style="margin:8px 0">Фото товара: <b>${attr(imgName(p))}</b>${hasFl(p) ? "<br>Фото вкуса, например: <b>" + attr(flImg(p, p.flavors[0].name)) + "</b>" : ""}<br>Файлы лежат в репозитории GitHub.</div>
+    <div class="lbl">Главное фото товара</div><div class="rowf"><div class="pic adm">${attr(p.icon || "")}<img src="${attr(ADMPREV[p.id] || p.photo || imgName(p))}" alt="" onerror="this.remove()"></div><label class="chip on" style="cursor:pointer">Загрузить фото<input type="file" accept="image/*" data-photo="${i}" style="display:none"></label></div>
+    <div class="sub" style="margin:6px 0 8px">Выберите картинку из галереи. Она сразу загрузится на сайт и станет фото этого товара для всех вкусов.</div>
     <button class="chip" data-a="adm-delprod" data-v="${i}">Удалить товар</button></div>`).join("");
   return `<header><h2 class="disp" style="font-size:24px;margin:0">Админ</h2></header>${tokBox}
   <div class="box"><div class="name" style="margin-bottom:6px">Настройки</div>
@@ -488,6 +502,41 @@ function vAdmin(){
     <button class="btn" style="margin-top:10px" data-a="adm-save">Сохранить изменения</button>
     <button class="chip" style="margin-top:10px" data-a="adm-reset">Отменить правки</button>
     <div class="sub" id="admStatus" style="margin-top:10px"></div></div>`;
+}
+const ADMPREV = {};
+function shrinkImage(file){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = () => rej(new Error("read"));
+    fr.onload = () => {
+      const im = new Image();
+      im.onerror = () => rej(new Error("img"));
+      im.onload = () => {
+        const k = Math.min(1, 1000 / Math.max(im.width, im.height)), w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k)), c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const x = c.getContext("2d"); x.fillStyle = "#0a0a0d"; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+        res(c.toDataURL("image/jpeg", 0.85));
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+async function uploadPhoto(i, file){
+  if (!file) return;
+  const token = load("ghtoken", "");
+  if (!token) return admStatus("Сначала вставьте токен GitHub");
+  const p = A.products[i];
+  try {
+    admStatus("Загружаю фото...");
+    const url = await shrinkImage(file), name = "photo-" + p.id + "-" + Date.now() + ".jpg";
+    const r = await fetch("https://api.github.com/repos/" + GH_REPO + "/contents/" + name, {method: "PUT", headers: {Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "Content-Type": "application/json"}, body: JSON.stringify({message: "Add photo", content: url.split(",")[1]})});
+    if (!r.ok) throw r.status;
+    p.photo = name; ADMPREV[p.id] = url; render();
+    await ghSave();
+  } catch (e) {
+    admStatus(e === 401 ? "Токен неверный или истёк. Создайте новый." : e === 403 ? "У токена нет прав. Нужно: Contents — Read and write." : "Не удалось загрузить фото. Проверьте интернет и попробуйте снова.");
+  }
 }
 function adminInput(el, type){
   const d = el.dataset;
@@ -507,6 +556,7 @@ function adminInput(el, type){
     else x.name = el.value;
     return true;
   }
+  if (d.photo !== undefined) { uploadPhoto(+d.photo, el.files && el.files[0]); el.value = ""; return true; }
   if (d.aset) { A.settings[d.aset] = +el.value; return true; }
   return false;
 }
@@ -628,23 +678,36 @@ document.addEventListener("click", e => {
   if (a === "setlang") { S.lang = v; save("lang", v); route(); }
   else if (a === "yes") { S.age = true; save("age", true); route(); }
   else if (a === "no") { $("#ageT").textContent = t("denied"); $("#ageYes").classList.add("hide"); $("#ageNo").classList.add("hide"); }
-  else if (a === "go") { S.view = v; S.sheet = false; render(); window.scrollTo(0, 0); }
-  else if (a === "search") { S.view = "catalog"; render(); window.scrollTo(0, 0); $("#q").focus(); }
+  else if (a === "go") { S.view = v === "catalog" ? "home" : v; S.sheet = false; render(); window.scrollTo(0, 0); }
+  else if (a === "search") { S.view = "home"; render(); window.scrollTo(0, 0); $("#q").focus(); }
   else if (a === "cat") { S.cat = S.cat === v ? "all" : v; S.brand = "all"; render(); }
   else if (a === "brand") { S.brand = v; render(); }
   else if (a === "flopen") { S.sheet = true; S.fq = ""; render(); }
   else if (a === "flclose") { S.sheet = false; render(); }
-  else if (a === "flpick") { const p = PRODUCTS.find(x => x.id === S.pid); S.fl = p.flavors[+v].name; S.sheet = false; render(); }
-  else if (a === "open") { const p = PRODUCTS.find(x => x.id === +v); S.pid = p.id; S.ml = hasSz(p) ? p.sizes[0].ml : 0; S.mg = p.strengths && p.strengths.length ? p.strengths[0] : 0; S.fl = null; S.fq = ""; S.sheet = false; S.view = "product"; render(); window.scrollTo(0, 0); }
+  else if (a === "flinc") { const p = PRODUCTS.find(x => x.id === S.pid), fo = p.flavors[+v]; if (!fo || !flOk(fo)) return; const cur = S.pick[fo.name] || 0, room = hasQty(fo) ? +fo.qty - inCart(p.id, fo.name) : Infinity; if (cur + 1 > room) return toast(t("maxQty")); S.pick[fo.name] = cur + 1; refreshSheet(); }
+  else if (a === "fldec") { const p = PRODUCTS.find(x => x.id === S.pid), fo = p.flavors[+v]; if (!fo) return; const cur = (S.pick[fo.name] || 0) - 1; if (cur > 0) S.pick[fo.name] = cur; else delete S.pick[fo.name]; refreshSheet(); }
+  else if (a === "fladd") {
+    const p = PRODUCTS.find(x => x.id === S.pid), sz = hasSz(p) ? (p.sizes.find(s => s.ml === S.ml) || p.sizes[0]) : null, price = sz ? sz.price : (p.price || 0), ml = sz ? sz.ml : 0; let n = 0;
+    Object.keys(S.pick).forEach(name => {
+      const q = S.pick[name], fo = p.flavors.find(x => x.name === name);
+      if (!q || !fo || !flOk(fo)) return;
+      const k = Math.min(q, hasQty(fo) ? +fo.qty - inCart(p.id, name) : Infinity);
+      if (k <= 0) return;
+      const ex = S.cart.find(i => i.id === p.id && (i.fl || "") === name && i.ml === ml && i.mg === S.mg);
+      if (ex) ex.qty += k; else S.cart.push({id: p.id, fl: name, ml, mg: S.mg, price, qty: k});
+      n += k;
+    });
+    S.pick = {}; S.sheet = false; if (n) { save("cart", S.cart); toast(t("added") + ": " + n); } render();
+  }
+  else if (a === "open") { const p = PRODUCTS.find(x => x.id === +v); S.pid = p.id; S.ml = hasSz(p) ? p.sizes[0].ml : 0; S.mg = p.strengths && p.strengths.length ? p.strengths[0] : 0; S.fl = null; S.pick = {}; S.fq = ""; S.sheet = false; S.view = "product"; render(); window.scrollTo(0, 0); }
   else if (a === "ml") { S.ml = +v; render(); }
   else if (a === "mg") { S.mg = +v; render(); }
   else if (a === "add") {
-    const p = PRODUCTS.find(x => x.id === S.pid), sz = hasSz(p) ? (p.sizes.find(s => s.ml === S.ml) || p.sizes[0]) : null, price = sz ? sz.price : (p.price || 0), ml = sz ? sz.ml : 0;
-    let fo = null;
-    if (hasFl(p)) { fo = p.flavors.find(x => x.name === S.fl); if (!fo || !flOk(fo)) { S.fl = null; S.sheet = true; S.fq = ""; render(); return toast(t("pickFl")); } }
-    if (fo && hasQty(fo) && inCart(p.id, fo.name) + 1 > +fo.qty) return toast(t("maxQty"));
-    const fl = fo ? fo.name : "", ex = S.cart.find(i => i.id === p.id && (i.fl || "") === fl && i.ml === ml && i.mg === S.mg);
-    if (ex) ex.qty++; else S.cart.push({id: p.id, fl, ml, mg: S.mg, price, qty: 1});
+    const p = PRODUCTS.find(x => x.id === S.pid);
+    if (hasFl(p)) { S.sheet = true; S.fq = ""; render(); return; }
+    const sz = hasSz(p) ? (p.sizes.find(s => s.ml === S.ml) || p.sizes[0]) : null, price = sz ? sz.price : (p.price || 0), ml = sz ? sz.ml : 0;
+    const ex = S.cart.find(i => i.id === p.id && !i.fl && i.ml === ml && i.mg === S.mg);
+    if (ex) ex.qty++; else S.cart.push({id: p.id, fl: "", ml, mg: S.mg, price, qty: 1});
     save("cart", S.cart); toast(t("added")); render();
   }
   else if (a === "qty") {
@@ -723,7 +786,7 @@ async function loadProducts(){
 document.querySelectorAll(".logo").forEach(l => l.textContent = SHOP);
 route();
 loadProducts().then(() => {
-  if (S.view === "product" && !PRODUCTS.find(p => p.id === S.pid)) S.view = "catalog";
+  if (S.view === "product" && !PRODUCTS.find(p => p.id === S.pid)) S.view = "home";
   A = null; route();
 });
 </script>
