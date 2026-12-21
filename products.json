@@ -6,10 +6,10 @@
  "products": [
   {
    "id": 1,
-   "name": "Strawberry Banana",
+   "name": "ELFLIQ",
    "brand": "ELFLIQ",
-   "cat": "fruit",
-   "icon": "🍓",
+   "cat": "liquid",
+   "icon": "🧪",
    "sizes": [
     {
      "ml": 30,
@@ -20,25 +20,19 @@
     50
    ],
    "stock": true,
-   "bulk": 45
-  },
-  {
-   "id": 2,
-   "name": "Cherry",
-   "brand": "ELFLIQ",
-   "cat": "fruit",
-   "icon": "🍒",
-   "sizes": [
-    {
-     "ml": 30,
-     "price": 50
-    }
-   ],
-   "strengths": [
-    50
-   ],
    "bulk": 45,
-   "stock": true
+   "flavors": [
+    {
+     "name": "Strawberry Banana",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Cherry",
+     "qty": 10,
+     "stock": true
+    }
+   ]
   }
  ]
 }
