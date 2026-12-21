@@ -10,7 +10,12 @@
    "brand": "ELFLIQ",
    "cat": "liquid",
    "icon": "🧪",
-   "sizes": [],
+   "sizes": [
+    {
+     "ml": 30,
+     "price": 50
+    }
+   ],
    "strengths": [
     50
    ],
@@ -28,8 +33,7 @@
      "stock": true
     }
    ],
-   "photo": "photo-1-1797892797442.jpg",
-   "price": 50
+   "photo": "photo-1-1797892886309.jpg"
   }
  ]
 }
