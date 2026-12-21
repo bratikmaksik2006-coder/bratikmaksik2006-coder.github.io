@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Shop</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -11,7 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#08080a;--card:#121216;--chip:#17171c;--text:#f4f4f6;--hint:#8b8b96;--pink:#ff3d8f;--line:rgba(255,255,255,.1);--disp:"Unbounded",system-ui,sans-serif}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{-webkit-user-select:none;user-select:none}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
 button,select,input,textarea{font:inherit;color:inherit;border:0;background:none}
@@ -146,7 +147,7 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 const BOT = "akva_shop_bot";      // Username бота без @
 const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
-const VERSION = "v20";
+const VERSION = "v21";
 const GH_REPO = "bratikmaksik2006-coder/bratikmaksik2006-coder.github.io";   // Репозиторий сайта (для админ-панели)            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
 let COD_FEE = 35;              // Доплата за наложенный платёж, zł
 let BULK_QTY = 2;              // От скольки банок действует цена bulk (у товара поле bulk)
@@ -783,6 +784,7 @@ async function loadProducts(){
     save("cart", S.cart);
   } catch (e) {}
 }
+["gesturestart", "gesturechange", "gestureend"].forEach(n => document.addEventListener(n, e => e.preventDefault()));
 document.querySelectorAll(".logo").forEach(l => l.textContent = SHOP);
 route();
 loadProducts().then(() => {
