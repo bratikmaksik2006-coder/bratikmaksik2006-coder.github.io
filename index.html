@@ -109,6 +109,8 @@ textarea.fld{resize:none}
 .pic.adm{width:72px;height:72px;border-radius:14px;font-size:30px;flex:none}
 .sh-f{padding:12px 16px 14px;border-top:1px solid var(--line)}
 .fl.on b{color:var(--pink)}
+.pic .ico{opacity:0}
+.pic.noimg .ico{opacity:1}
 </style>
 </head>
 <body>
@@ -147,7 +149,7 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 const BOT = "akva_shop_bot";      // Username бота без @
 const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
-const VERSION = "v22";
+const VERSION = "v23";
 const GH_REPO = "bratikmaksik2006-coder/bratikmaksik2006-coder.github.io";   // Репозиторий сайта (для админ-панели)            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
 let COD_FEE = 35;              // Доплата за наложенный платёж, zł
 let BULK_QTY = 2;              // От скольки банок действует цена bulk (у товара поле bulk)
@@ -251,8 +253,10 @@ const I = {
   admin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>'
 };
 const IMG_EXT = [".jpg", ".png", ".jpg.PNG", ".PNG", ".jpeg", ".JPG", ".jpg.png", ".JPEG"];
-const pic = (p, cls) => { const b = slug(pname(p)), l = []; if (p.photo) l.push(p.photo); IMG_EXT.forEach(e => l.push(b + e)); (p.flavors || []).filter(flOk).slice(0, 4).forEach(x => l.push(flImg(p, x.name))); return `<div class="pic ${cls || ""}">${p.icon || ""}<img src="${l[0]}" data-s="${l.slice(1).join("|")}" alt="" onerror="imgErr(this)"></div>`; };
-function imgErr(el){ const l = (el.dataset.s || "").split("|").filter(Boolean); if (l.length) { el.dataset.s = l.slice(1).join("|"); el.src = l[0]; } else el.remove(); }
+const IMGOK = load("imgok", {});
+const pic = (p, cls) => { const b = slug(pname(p)), k = p.id + ":" + b + ":" + (p.photo || ""); let l = []; if (p.photo) l.push(p.photo); if (IMGOK[k]) l.push(IMGOK[k]); IMG_EXT.forEach(e => l.push(b + e)); (p.flavors || []).filter(flOk).slice(0, 4).forEach(x => l.push(flImg(p, x.name))); l = [...new Set(l)]; return `<div class="pic ${cls || ""}"><span class="ico">${p.icon || ""}</span><img src="${l[0]}" data-k="${esc(k)}" data-s="${l.slice(1).join("|")}" alt="" onload="imgOk(this)" onerror="imgErr(this)"></div>`; };
+function imgErr(el){ const l = (el.dataset.s || "").split("|").filter(Boolean); if (l.length) { el.dataset.s = l.slice(1).join("|"); el.src = l[0]; } else { if (el.parentNode) el.parentNode.classList.add("noimg"); el.remove(); } }
+function imgOk(el){ const k = el.dataset.k, u = el.getAttribute("src"); if (k && u && IMGOK[k] !== u) { IMGOK[k] = u; save("imgok", IMGOK); } }
 const inCart = (id, fl) => S.cart.filter(i => i.id === id && (i.fl || "") === fl).reduce((a, i) => a + i.qty, 0);
 const cartCount = () => S.cart.reduce((a, i) => a + i.qty, 0);
 const f = (str, o) => str.replace(/\{(\w+)\}/g, (m, k) => o[k]);
@@ -779,6 +783,7 @@ async function loadProducts(){
     const r = await fetch("products.json?v=" + Date.now(), {signal: ctl.signal, cache: "no-store"}); clearTimeout(to);
     if (!r.ok) return;
     const d = await r.json();
+    const raw = JSON.stringify(d); CHANGED = raw !== localStorage.getItem("pcache"); try { localStorage.setItem("pcache", raw); } catch (e) {}
     if (d.settings) { if (d.settings.codFee != null) COD_FEE = +d.settings.codFee; if (d.settings.bulkQty != null) BULK_QTY = +d.settings.bulkQty; }
     if (Array.isArray(d.products) && d.products.length) { PRODUCTS = prep(d.products); }
     S.cart = S.cart.filter(i => { const p = PRODUCTS.find(x => x.id === i.id); if (!p || p.hidden || !pOk(p)) return false; if (hasFl(p)) { const fo = p.flavors.find(x => x.name === i.fl); if (!fo || !flOk(fo)) return false; } const z = hasSz(p) ? p.sizes.find(s => s.ml === i.ml) : {price: p.price || 0}; if (!z) return false; i.price = z.price; return true; });
@@ -786,11 +791,13 @@ async function loadProducts(){
   } catch (e) {}
 }
 ["gesturestart", "gesturechange", "gestureend"].forEach(n => document.addEventListener(n, e => e.preventDefault()));
+let CHANGED = false;
+(function(){ const c = load("pcache", null); if (c && Array.isArray(c.products) && c.products.length) { PRODUCTS = prep(c.products); if (c.settings) { if (c.settings.codFee != null) COD_FEE = +c.settings.codFee; if (c.settings.bulkQty != null) BULK_QTY = +c.settings.bulkQty; } } })();
 document.querySelectorAll(".logo").forEach(l => l.textContent = SHOP);
 route();
 loadProducts().then(() => {
   if (S.view === "product" && !PRODUCTS.find(p => p.id === S.pid)) S.view = "home";
-  A = null; route();
+  A = null; if (CHANGED) route();
 });
 </script>
 </body>
