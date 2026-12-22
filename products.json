@@ -56,11 +56,12 @@
     {
      "name": "Apple Peach",
      "stock": true,
-     "qty": 0
+     "qty": 1
     },
     {
      "name": "Blackberry Lemon",
-     "stock": true
+     "stock": true,
+     "qty": 1
     },
     {
      "name": "Blueberry Sour Raspberry",
