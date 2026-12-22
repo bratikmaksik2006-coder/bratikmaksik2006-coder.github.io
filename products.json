@@ -65,13 +65,12 @@
     },
     {
      "name": "Blueberry Sour Raspberry",
-     "qty": 10,
      "stock": true
     },
     {
      "name": "ElfBull Ice",
-     "qty": 1,
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Lemon Lime",
