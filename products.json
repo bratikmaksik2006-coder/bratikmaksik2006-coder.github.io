@@ -205,13 +205,12 @@
     },
     {
      "name": "Blackcurrant Menthol",
-     "stock": true,
-     "qty": 0
+     "stock": true
     },
     {
      "name": "Cherry Sour Raspberry",
-     "qty": 0,
-     "stock": true
+     "stock": true,
+     "qty": 1
     },
     {
      "name": "Strawberry Razz Lemonade",
