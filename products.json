@@ -225,8 +225,8 @@
     },
     {
      "name": "Very Menthol",
-     "qty": 0,
-     "stock": true
+     "stock": true,
+     "qty": 1
     },
     {
      "name": "Lemon Sherbet",
