@@ -24,14 +24,9 @@
    "bulk": 45,
    "flavors": [
     {
-     "name": "Strawberry Banana",
-     "qty": 10,
-     "stock": true
-    },
-    {
-     "name": "Cherry",
-     "qty": 10,
-     "stock": true
+     "name": "Strawberry Ice",
+     "stock": true,
+     "qty": 0
     }
    ],
    "photo": ""
