@@ -30,13 +30,12 @@
     },
     {
      "name": "Blue Razz Ice",
-     "qty": 10,
      "stock": true
     },
     {
      "name": "Blueberry Rose Mint",
-     "qty": 10,
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Jasmine Raspberry",
