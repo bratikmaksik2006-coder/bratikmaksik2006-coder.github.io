@@ -96,11 +96,12 @@
     {
      "name": "Strawberry Raspberry Cherry Ice",
      "stock": true,
-     "qty": 0
+     "qty": 10
     },
     {
      "name": "Watermelon",
-     "stock": true
+     "stock": true,
+     "qty": 1
     },
     {
      "name": "Sour Apple",
