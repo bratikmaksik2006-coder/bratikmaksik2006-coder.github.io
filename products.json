@@ -45,13 +45,12 @@
     },
     {
      "name": "Blueberry",
-     "stock": true,
-     "qty": 0
+     "stock": true
     },
     {
      "name": "Elf Jack",
      "stock": true,
-     "qty": 0
+     "qty": 1
     },
     {
      "name": "Apple Peach",
