@@ -195,12 +195,13 @@
     },
     {
      "name": "Mr. Blue",
-     "qty": 10,
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Ocean Mint",
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Blackcurrant Menthol",
