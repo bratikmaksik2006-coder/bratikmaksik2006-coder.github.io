@@ -190,13 +190,12 @@
     },
     {
      "name": "Blueberry Cherry Cranberry",
-     "stock": true,
-     "qty": 0
+     "stock": true
     },
     {
      "name": "Mr. Blue",
      "stock": true,
-     "qty": 0
+     "qty": 1
     },
     {
      "name": "Ocean Mint",
