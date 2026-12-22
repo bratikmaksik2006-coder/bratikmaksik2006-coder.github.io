@@ -220,8 +220,8 @@
     },
     {
      "name": "Strawberry Watermelon",
-     "qty": 0,
-     "stock": true
+     "stock": true,
+     "qty": 1
     },
     {
      "name": "Very Menthol",
