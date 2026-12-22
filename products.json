@@ -1,7 +1,8 @@
 {
  "settings": {
   "codFee": 35,
-  "bulkQty": 2
+  "bulkQty": 2,
+  "orderApi": "https://akva-bot.bratik-maksik2006.workers.dev"
  },
  "products": [
   {
