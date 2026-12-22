@@ -149,9 +149,10 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 const BOT = "akva_shop_bot";      // Username бота без @
 const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
-const VERSION = "v23";
+const VERSION = "v24";
 const GH_REPO = "bratikmaksik2006-coder/bratikmaksik2006-coder.github.io";   // Репозиторий сайта (для админ-панели)            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
 let COD_FEE = 35;              // Доплата за наложенный платёж, zł
+let ORDER_API = "";             // Адрес Worker для автоотправки заказов (задаётся в админке, Настройки)
 let BULK_QTY = 2;              // От скольки банок действует цена bulk (у товара поле bulk)
 // Категории: liquid | disposable | pod | cartridge | snus
 const CATS = ["liquid", "disposable", "pod", "cartridge", "snus"];
@@ -198,6 +199,10 @@ Object.assign(T.ru, {doneT:"Заказ готов",doneD:"Нажмите «От�
 Object.assign(T.uk, {doneT:"Замовлення готове",doneD:"Натисніть «Надіслати в чат»: текст замовлення скопіюється автоматично. У чаті натисніть і утримуйте поле вводу, оберіть «Вставити» і надішліть повідомлення.",sendChat:"Надіслати в чат",copyOrder:"Копіювати текст замовлення",copiedOrder:"Текст скопійовано. Вставте його в чат"});
 Object.assign(T.pl, {doneT:"Zamówienie gotowe",doneD:"Kliknij „Wyślij na czacie”: treść zamówienia skopiuje się automatycznie. Na czacie przytrzymaj pole wiadomości, wybierz „Wklej” i wyślij.",sendChat:"Wyślij na czacie",copyOrder:"Kopiuj treść zamówienia",copiedOrder:"Skopiowano. Wklej tekst na czacie"});
 Object.assign(T.en, {doneT:"Order ready",doneD:"Tap “Send in chat”: the order text is copied automatically. In the chat, press and hold the message field, choose “Paste” and send.",sendChat:"Send in chat",copyOrder:"Copy order text",copiedOrder:"Copied. Paste it into the chat"});
+Object.assign(T.ru, {sending:"Отправляем заказ…",sentT:"Заказ отправлен",sentD:"Спасибо! Мы получили ваш заказ и скоро свяжемся с вами.",orderNo:"Номер заказа",failD:"Не удалось отправить заказ автоматически. Отправьте его вручную: нажмите «Отправить в чат».",toCat:"В каталог"});
+Object.assign(T.uk, {sending:"Надсилаємо замовлення…",sentT:"Замовлення надіслано",sentD:"Дякуємо! Ми отримали ваше замовлення й скоро зв’яжемося з вами.",orderNo:"Номер замовлення",failD:"Не вдалося надіслати замовлення автоматично. Надішліть його вручну: натисніть «Надіслати в чат».",toCat:"До каталогу"});
+Object.assign(T.pl, {sending:"Wysyłamy zamówienie…",sentT:"Zamówienie wysłane",sentD:"Dziękujemy! Otrzymaliśmy zamówienie i wkrótce się z Tobą skontaktujemy.",orderNo:"Numer zamówienia",failD:"Nie udało się wysłać zamówienia automatycznie. Wyślij je ręcznie: kliknij „Wyślij na czacie”.",toCat:"Do katalogu"});
+Object.assign(T.en, {sending:"Sending your order…",sentT:"Order sent",sentD:"Thank you! We got your order and will contact you soon.",orderNo:"Order number",failD:"We couldn’t send the order automatically. Please send it manually: tap “Send in chat”.",toCat:"To catalog"});
 
 Object.assign(T.ru, {fFirst:"Имя",fLast:"Фамилия",fEmail:"Электронная почта",fAddrIn:"Адрес пачкомата или адрес дома",hintIn:"Укажите адрес пачкомата (например, WAW123M) или адрес дома. Ближайший пачкомат мы подберём сами.",fill:"Заполните все обязательные поля",badMail:"Проверьте электронную почту",oFirst:"Имя",oLast:"Фамилия",oEmail:"Email"});
 Object.assign(T.uk, {fFirst:"Ім'я",fLast:"Прізвище",fEmail:"Електронна пошта",fAddrIn:"Адреса поштомата або адреса дому",hintIn:"Вкажіть адресу поштомата (наприклад, WAW123M) або адресу дому. Найближчий поштомат ми підберемо самі.",fill:"Заповніть усі обов'язкові поля",badMail:"Перевірте електронну пошту",oFirst:"Ім'я",oLast:"Прізвище",oEmail:"Email"});
@@ -448,9 +453,13 @@ function vCheckout(){
 
 const esc = x => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 function vDone(){
+  if (S.sent) return `<header><h2 class="disp" style="font-size:24px;margin:0">${t("sentT")}</h2></header>
+  <div class="box"><div class="sub" style="color:var(--text);margin-bottom:6px">${t("sentD")}</div>${S.ono ? `<div class="sub">${t("orderNo")}: <b style="color:var(--pink)">${esc(S.ono)}</b></div>` : ""}</div>
+  <div class="box"><div class="sub" style="white-space:pre-wrap;color:var(--text)">${esc(S.last)}</div></div>
+  <div class="box"><button class="btn" data-a="go" data-v="home">${t("toCat")}</button></div>`;
   return `<header><h2 class="disp" style="font-size:24px;margin:0">${t("doneT")}</h2></header>
   <div class="box"><div class="sub" style="white-space:pre-wrap;color:var(--text)">${esc(S.last)}</div></div>
-  <div class="box"><div class="sub" style="margin-bottom:14px">${t("doneD")}</div>
+  <div class="box">${S.failed ? `<div class="sub" style="color:var(--pink);margin-bottom:10px">${t("failD")}</div>` : ""}<div class="sub" style="margin-bottom:14px">${t("doneD")}</div>
   <button class="btn" data-a="chat">${t("sendChat")}</button>
   <button class="btn ghost" style="margin-top:10px" data-a="copyorder">${t("copyOrder")}</button></div>`;
 }
@@ -468,7 +477,7 @@ function copyText(txt, msg){
 
 /* ====== АДМИН-ПАНЕЛЬ / ADMIN PANEL (видна только владельцу) ====== */
 const confirmDo = (m, fn) => { if (tg && tg.showConfirm) tg.showConfirm(m, ok => { if (ok) fn(); }); else if (confirm(m)) fn(); };
-const cloneData = () => ({settings: {codFee: COD_FEE, bulkQty: BULK_QTY}, products: JSON.parse(JSON.stringify(PRODUCTS.map(p => { const c = Object.assign({}, p); delete c.img; return c; })))});
+const cloneData = () => ({settings: {codFee: COD_FEE, bulkQty: BULK_QTY, orderApi: ORDER_API}, products: JSON.parse(JSON.stringify(PRODUCTS.map(p => { const c = Object.assign({}, p); delete c.img; return c; })))});
 const attr = x => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 function vAdmin(){
   if (!isAdmin) return vHome();
@@ -502,7 +511,8 @@ function vAdmin(){
   return `<header><h2 class="disp" style="font-size:24px;margin:0">Админ</h2></header>${tokBox}
   <div class="box"><div class="name" style="margin-bottom:6px">Настройки</div>
     <div class="lbl" style="margin-top:0">Доплата за наложенный платёж (zł)</div><input class="fld" type="number" inputmode="decimal" data-aset="codFee" value="${attr(A.settings.codFee)}">
-    <div class="lbl">Скидка действует от (шт)</div><input class="fld" type="number" inputmode="decimal" data-aset="bulkQty" value="${attr(A.settings.bulkQty)}"></div>
+    <div class="lbl">Скидка действует от (шт)</div><input class="fld" type="number" inputmode="decimal" data-aset="bulkQty" value="${attr(A.settings.bulkQty)}">
+    <div class="lbl">Адрес Worker для заказов (пусто = заказы отправляются вручную)</div><input class="fld" data-astr="orderApi" placeholder="https://akva-bot.xxx.workers.dev" autocapitalize="none" autocomplete="off" value="${attr(A.settings.orderApi)}"></div>
   ${prods}
   <div class="box"><button class="btn ghost" data-a="adm-addprod">+ Добавить товар</button>
     <button class="btn" style="margin-top:10px" data-a="adm-save">Сохранить изменения</button>
@@ -563,6 +573,7 @@ function adminInput(el, type){
     return true;
   }
   if (d.photo !== undefined) { uploadPhoto(+d.photo, el.files && el.files[0]); el.value = ""; return true; }
+  if (d.astr) { A.settings[d.astr] = el.value.trim(); return true; }
   if (d.aset) { A.settings[d.aset] = +el.value; return true; }
   return false;
 }
@@ -583,7 +594,9 @@ async function ghSaveOnce(){
     if ((p.flavors || []).some(x => !x.name || !x.name.trim())) return admStatus("У одного из вкусов нет названия: " + p.name);
   }
   if (!(A.settings.bulkQty >= 1) || !(A.settings.codFee >= 0)) return admStatus("Проверьте настройки (доплата и количество для скидки)");
-  const data = {settings: {codFee: +A.settings.codFee, bulkQty: +A.settings.bulkQty}, products: A.products};
+  const oa = String(A.settings.orderApi || "").trim().replace(/\/+$/, "");
+  if (oa && !/^https:\/\/[^\s]+$/.test(oa)) return admStatus("Адрес Worker должен начинаться с https://");
+  const data = {settings: {codFee: +A.settings.codFee, bulkQty: +A.settings.bulkQty, orderApi: oa}, products: A.products};
   const api = "https://api.github.com/repos/" + GH_REPO + "/contents/products.json";
   const hd = {Authorization: "Bearer " + token, Accept: "application/vnd.github+json"};
   const getSha = async () => { const g = await fetch(api + "?t=" + Date.now(), {headers: hd, cache: "no-store"}); if (g.ok) return (await g.json()).sha; if (g.status === 404) return undefined; throw g.status; };
@@ -598,7 +611,7 @@ async function ghSaveOnce(){
       throw put.status;
     }
     PRODUCTS = JSON.parse(JSON.stringify(A.products)); PRODUCTS.forEach(p => { p.img = imgName(p); });
-    COD_FEE = data.settings.codFee; BULK_QTY = data.settings.bulkQty;
+    COD_FEE = data.settings.codFee; BULK_QTY = data.settings.bulkQty; ORDER_API = data.settings.orderApi;
     admStatus("Сохранено. Для всех покупателей изменения появятся через 1–2 минуты.");
   } catch (e) {
     lastSha = null;
@@ -756,7 +769,7 @@ document.addEventListener("input", e => { if (e.target.id === "lq") { S.lq = e.t
 
 function sendOrder(){
   const F = S.form, pick = F.delivery === "pickup";
-  if (!S.cart.length) return;
+  if (!S.cart.length || S.sending) return;
   let first = null;
   FIELDS.forEach(k => { const m = check(k, F[k]); setErr(k, m); if (m && !first) first = k; });
   if (F.delivery === "inpost" && !S.lmanual && !S.locker) { setErr("locker", t("eLocker")); if (!first) first = "locker"; }
@@ -772,9 +785,20 @@ function sendOrder(){
     t("oFirst") + ": " + F.first.trim(), t("oLast") + ": " + F.last.trim(), F.email.trim() ? t("oEmail") + ": " + F.email.trim() : null, t("oPhone") + ": " + F.phone.trim(),
     t("oDelivery") + ": " + t("d_" + F.delivery), lockerSel ? t("oLocker") + ": " + S.locker.name + " — " + S.locker.line1 + ", " + S.locker.line2 : null, !pick && !lockerSel ? t("oAddress") + ": " + F.address.trim() : null, !pick && !lockerSel && (F.city || "").trim() ? t("oCity") + ": " + F.city.trim() : null, !pick && !lockerSel && (F.zip || "").trim() ? t("oZip") + ": " + fmtZip(F.zip) : null, t("oPay") + ": " + t("p_" + F.pay),
     F.note.trim() ? t("oNote") + ": " + F.note : null, (F.promo || "").trim() ? t("oPromo") + ": " + F.promo : null, refTxt()].filter(x => x !== null).join("\n");
-  S.orders.push({date: new Date().toLocaleDateString(), count: cartCount(), total: tot});
-  save("orders", S.orders); S.cart = []; save("cart", S.cart); S.err = {};
-  S.last = text; save("last", text); S.view = "done"; render(); window.scrollTo(0, 0);
+  const finish = (sent, no) => {
+    S.sending = false;
+    S.orders.push({date: new Date().toLocaleDateString(), count: cartCount(), total: tot});
+    save("orders", S.orders); S.cart = []; save("cart", S.cart); S.err = {};
+    S.last = text; save("last", text); S.sent = sent; S.failed = !sent && !!(ORDER_API && tg && tg.initData); S.ono = no || "";
+    S.view = "done"; render(); window.scrollTo(0, 0);
+  };
+  if (!(ORDER_API && tg && tg.initData)) return finish(false);
+  S.sending = true; toast(t("sending"), 8000);
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
+  fetch(ORDER_API + "/order", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({initData: tg.initData, text, lang: S.lang}), signal: ctl.signal})
+    .then(r => r.json().catch(() => ({})).then(j => ({ok: r.ok && j.ok, no: j.no})))
+    .catch(() => ({ok: false}))
+    .then(x => { clearTimeout(to); finish(!!x.ok, x.no); });
 }
 
 async function loadProducts(){
@@ -784,7 +808,7 @@ async function loadProducts(){
     if (!r.ok) return;
     const d = await r.json();
     const raw = JSON.stringify(d); CHANGED = raw !== localStorage.getItem("pcache"); try { localStorage.setItem("pcache", raw); } catch (e) {}
-    if (d.settings) { if (d.settings.codFee != null) COD_FEE = +d.settings.codFee; if (d.settings.bulkQty != null) BULK_QTY = +d.settings.bulkQty; }
+    if (d.settings) { if (d.settings.codFee != null) COD_FEE = +d.settings.codFee; if (d.settings.bulkQty != null) BULK_QTY = +d.settings.bulkQty; if (d.settings.orderApi != null) ORDER_API = String(d.settings.orderApi).replace(/\/+$/, ""); }
     if (Array.isArray(d.products) && d.products.length) { PRODUCTS = prep(d.products); }
     S.cart = S.cart.filter(i => { const p = PRODUCTS.find(x => x.id === i.id); if (!p || p.hidden || !pOk(p)) return false; if (hasFl(p)) { const fo = p.flavors.find(x => x.name === i.fl); if (!fo || !flOk(fo)) return false; } const z = hasSz(p) ? p.sizes.find(s => s.ml === i.ml) : {price: p.price || 0}; if (!z) return false; i.price = z.price; return true; });
     save("cart", S.cart);
@@ -792,7 +816,7 @@ async function loadProducts(){
 }
 ["gesturestart", "gesturechange", "gestureend"].forEach(n => document.addEventListener(n, e => e.preventDefault()));
 let CHANGED = false;
-(function(){ const c = load("pcache", null); if (c && Array.isArray(c.products) && c.products.length) { PRODUCTS = prep(c.products); if (c.settings) { if (c.settings.codFee != null) COD_FEE = +c.settings.codFee; if (c.settings.bulkQty != null) BULK_QTY = +c.settings.bulkQty; } } })();
+(function(){ const c = load("pcache", null); if (c && Array.isArray(c.products) && c.products.length) { PRODUCTS = prep(c.products); if (c.settings) { if (c.settings.codFee != null) COD_FEE = +c.settings.codFee; if (c.settings.bulkQty != null) BULK_QTY = +c.settings.bulkQty; if (c.settings.orderApi != null) ORDER_API = String(c.settings.orderApi).replace(/\/+$/, ""); } } })();
 document.querySelectorAll(".logo").forEach(l => l.textContent = SHOP);
 route();
 loadProducts().then(() => {
