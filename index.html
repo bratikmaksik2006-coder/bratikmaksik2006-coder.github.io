@@ -109,7 +109,8 @@ textarea.fld{resize:none}
 .pic.adm{width:72px;height:72px;border-radius:14px;font-size:30px;flex:none}
 .sh-f{padding:12px 16px 14px;border-top:1px solid var(--line)}
 .fl.on b{color:var(--pink)}
-.pic .ico{opacity:0}
+.pic .ico,.cat .ico{opacity:0}
+.cat .in.noimg .ico{opacity:1}
 .pic.noimg .ico{opacity:1}
 </style>
 </head>
@@ -149,7 +150,7 @@ const CURRENCY = "PLN";
 const OWNER = "akvochka17";      // Ваш username в Telegram без @
 const BOT = "akva_shop_bot";      // Username бота без @
 const APP = "shop";              // Короткое имя приложения из BotFather (/newapp)
-const VERSION = "v24";
+const VERSION = "v25";
 const GH_REPO = "bratikmaksik2006-coder/bratikmaksik2006-coder.github.io";   // Репозиторий сайта (для админ-панели)            // Номер версии (виден внизу вкладки Профиль, чтобы проверять обновление)
 let COD_FEE = 35;              // Доплата за наложенный платёж, zł
 let ORDER_API = "";             // Адрес Worker для автоотправки заказов (задаётся в админке, Настройки)
@@ -338,10 +339,11 @@ function render(){
 }
 
 function vHome(){ return vCatalog(); }
+const catImg = c => { const l = [...new Set([IMGOK["cat:" + c], ...IMG_EXT.map(e => "cat-" + c + e)].filter(Boolean))]; return `<img src="${l[0]}" data-k="cat:${c}" data-s="${l.slice(1).join("|")}" alt="" onload="imgOk(this)" onerror="imgErr(this)">`; };
 function vCatalog(){
   const inCat = shown().filter(p => S.cat === "all" || p.cat === S.cat), brands = [...new Set(inCat.map(p => p.brand).filter(Boolean))];
   return `<div class="sbox"><input id="q" placeholder="${t("search")}" value="${attr(S.q)}"></div>
-  <div class="cats">${CATS.map(c => `<button class="cat ${S.cat === c ? "on" : ""}" data-a="cat" data-v="${c}"><div class="ring"><div class="in">${CAT_ICON[c]}<img src="cat-${c}.jpg" alt="" onerror="this.remove()"></div></div>${t(c)}</button>`).join("")}</div>
+  <div class="cats">${CATS.map(c => `<button class="cat ${S.cat === c ? "on" : ""}" data-a="cat" data-v="${c}"><div class="ring"><div class="in"><span class="ico">${CAT_ICON[c]}</span>${catImg(c)}</div></div>${t(c)}</button>`).join("")}</div>
   ${brands.length ? `<div class="chips"><button class="chip ${S.brand === "all" ? "on" : ""}" data-a="brand" data-v="all">${t("all")}</button>${brands.map(b => `<button class="chip ${S.brand === b ? "on" : ""}" data-a="brand" data-v="${attr(b)}">${esc(b)}</button>`).join("")}</div>` : ""}
   <div class="grid" id="grid">${cards(filtered())}</div>`;
 }
@@ -355,7 +357,7 @@ function vProduct(){
   ${ok ? `<button class="btn" style="margin-top:24px" data-a="add">${hasFl(p) ? t("pickFl") : t("add")}</button>` : `<button class="btn ghost" style="margin-top:24px" disabled>${t("outStock")}</button>`}</div>`;
 }
 function flRows(p){
-  const q = S.fq.toLowerCase(), rows = p.flavors.map((x, i) => ({x, i})).filter(r => r.x.name.toLowerCase().includes(q));
+  const q = S.fq.toLowerCase(), rows = p.flavors.map((x, i) => ({x, i})).filter(r => r.x.name.toLowerCase().includes(q)).sort((a, b) => (flOk(b.x) ? 1 : 0) - (flOk(a.x) ? 1 : 0));
   if (!rows.length) return `<div class="empty">${t("none")}</div>`;
   return rows.map(({x, i}) => {
     const ok = flOk(x), n = S.pick[x.name] || 0;
