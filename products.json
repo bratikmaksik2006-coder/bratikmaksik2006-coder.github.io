@@ -201,11 +201,12 @@
     {
      "name": "Ocean Mint",
      "stock": true,
-     "qty": 0
+     "qty": 1
     },
     {
      "name": "Blackcurrant Menthol",
-     "stock": true
+     "stock": true,
+     "qty": 1
     },
     {
      "name": "Cherry Sour Raspberry",
