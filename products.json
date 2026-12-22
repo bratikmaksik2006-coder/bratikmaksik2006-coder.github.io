@@ -120,12 +120,13 @@
     },
     {
      "name": "Cherry Lemon Peach",
-     "qty": 10,
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Pineapple Colada",
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Green Grape Rose",
