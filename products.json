@@ -100,12 +100,12 @@
     },
     {
      "name": "Watermelon",
-     "stock": true,
-     "qty": 0
+     "stock": true
     },
     {
      "name": "Sour Apple",
-     "stock": true
+     "stock": true,
+     "qty": 1
     },
     {
      "name": "Pineapple Ice",
