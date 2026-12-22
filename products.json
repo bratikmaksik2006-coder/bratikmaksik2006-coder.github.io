@@ -155,13 +155,12 @@
     },
     {
      "name": "Cherry",
-     "stock": true,
-     "qty": 0
+     "stock": true
     },
     {
      "name": "Blue Razz Lemonade",
      "stock": true,
-     "qty": 0
+     "qty": 1
     },
     {
      "name": "Grape Cherry",
