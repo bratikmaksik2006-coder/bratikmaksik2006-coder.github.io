@@ -130,17 +130,17 @@
     },
     {
      "name": "Green Grape Rose",
-     "qty": 10,
      "stock": true
     },
     {
      "name": "Snoow Tobacco",
-     "qty": 10,
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Sour Watermelon Gummy",
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Strawberry Cherry Lemon",
