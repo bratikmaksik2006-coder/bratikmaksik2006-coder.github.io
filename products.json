@@ -80,12 +80,12 @@
     },
     {
      "name": "Spearmint",
-     "qty": 10,
      "stock": true
     },
     {
      "name": "Pink Grapefruit",
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Pink Lemonade",
