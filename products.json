@@ -165,8 +165,8 @@
     },
     {
      "name": "Grape Cherry",
-     "qty": 10,
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Blue Razz Cherry",
