@@ -215,8 +215,8 @@
     },
     {
      "name": "Strawberry Razz Lemonade",
-     "qty": 0,
-     "stock": true
+     "stock": true,
+     "qty": 1
     },
     {
      "name": "Strawberry Watermelon",
