@@ -70,17 +70,18 @@
     },
     {
      "name": "ElfBull Ice",
-     "qty": 10,
+     "qty": 1,
      "stock": true
     },
     {
      "name": "Lemon Lime",
-     "qty": 10,
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Spearmint",
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Pink Grapefruit",
