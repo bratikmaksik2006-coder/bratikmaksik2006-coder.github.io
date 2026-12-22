@@ -41,11 +41,12 @@
     {
      "name": "Jasmine Raspberry",
      "stock": true,
-     "qty": 0
+     "qty": 1
     },
     {
      "name": "Blueberry",
-     "stock": true
+     "stock": true,
+     "qty": 1
     },
     {
      "name": "Elf Jack",
