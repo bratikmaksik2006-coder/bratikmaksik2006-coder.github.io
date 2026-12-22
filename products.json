@@ -22,7 +22,18 @@
    ],
    "stock": true,
    "bulk": 45,
-   "flavors": [],
+   "flavors": [
+    {
+     "name": "Strawberry Banana",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Cherry",
+     "qty": 10,
+     "stock": true
+    }
+   ],
    "photo": ""
   }
  ]
