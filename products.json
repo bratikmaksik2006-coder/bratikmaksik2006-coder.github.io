@@ -200,13 +200,12 @@
     },
     {
      "name": "Ocean Mint",
-     "qty": 10,
      "stock": true
     },
     {
      "name": "Blackcurrant Menthol",
-     "qty": 10,
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Cherry Sour Raspberry",
