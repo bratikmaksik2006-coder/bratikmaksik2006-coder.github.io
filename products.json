@@ -85,13 +85,12 @@
     },
     {
      "name": "Pink Grapefruit",
-     "qty": 10,
      "stock": true
     },
     {
      "name": "Pink Lemonade",
-     "qty": 10,
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Strawberry Raspberry Cherry Ice",
