@@ -230,13 +230,13 @@
     },
     {
      "name": "Lemon Sherbet",
-     "qty": 0,
-     "stock": true
+     "stock": true,
+     "qty": 1
     },
     {
      "name": "Fizzy Cherry",
      "stock": true,
-     "qty": 0
+     "qty": 1
     }
    ],
    "photo": ""
