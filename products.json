@@ -140,13 +140,12 @@
     },
     {
      "name": "Sour Watermelon Gummy",
-     "qty": 10,
      "stock": true
     },
     {
      "name": "Strawberry Cherry Lemon",
-     "qty": 10,
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Apple Pear",
