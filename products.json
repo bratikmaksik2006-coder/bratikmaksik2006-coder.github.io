@@ -150,7 +150,8 @@
     },
     {
      "name": "Apple Pear",
-     "stock": true
+     "stock": true,
+     "qty": 0
     },
     {
      "name": "Cherry",
@@ -159,7 +160,6 @@
     },
     {
      "name": "Blue Razz Lemonade",
-     "qty": 10,
      "stock": true
     },
     {
