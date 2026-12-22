@@ -186,11 +186,12 @@
     {
      "name": "Cherry Cola",
      "stock": true,
-     "qty": 0
+     "qty": 1
     },
     {
      "name": "Blueberry Cherry Cranberry",
-     "stock": true
+     "stock": true,
+     "qty": 1
     },
     {
      "name": "Mr. Blue",
