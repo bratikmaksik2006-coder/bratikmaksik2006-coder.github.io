@@ -27,6 +27,216 @@
      "name": "Strawberry Ice",
      "stock": true,
      "qty": 0
+    },
+    {
+     "name": "Blue Razz Ice",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Blueberry Rose Mint",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Jasmine Raspberry",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Blueberry",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Elf Jack",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Apple Peach",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Blackberry Lemon",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Blueberry Sour Raspberry",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "ElfBull Ice",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Lemon Lime",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Spearmint",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Pink Grapefruit",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Pink Lemonade",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Strawberry Raspberry Cherry Ice",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Watermelon",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Sour Apple",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Pineapple Ice",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Watermelon Cherry",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Cherry Lemon Peach",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Pineapple Colada",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Green Grape Rose",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Snoow Tobacco",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Sour Watermelon Gummy",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Strawberry Cherry Lemon",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Apple Pear",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Cherry",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Blue Razz Lemonade",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Grape Cherry",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Blue Razz Cherry",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Cola",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Cool Mint",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Cherry Cola",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Blueberry Cherry Cranberry",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Mr. Blue",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Ocean Mint",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Blackcurrant Menthol",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Cherry Sour Raspberry",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Strawberry Razz Lemonade",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Strawberry Watermelon",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Very Menthol",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Lemon Sherbet",
+     "qty": 10,
+     "stock": true
+    },
+    {
+     "name": "Fizzy Cherry",
+     "qty": 10,
+     "stock": true
     }
    ],
    "photo": ""
