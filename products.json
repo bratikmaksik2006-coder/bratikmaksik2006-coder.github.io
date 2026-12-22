@@ -125,12 +125,13 @@
     },
     {
      "name": "Pineapple Colada",
-     "stock": true
+     "stock": true,
+     "qty": 1
     },
     {
      "name": "Green Grape Rose",
      "stock": true,
-     "qty": 4
+     "qty": 1
     },
     {
      "name": "Snoow Tobacco",
