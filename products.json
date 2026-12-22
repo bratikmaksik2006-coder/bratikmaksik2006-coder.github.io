@@ -166,11 +166,12 @@
     {
      "name": "Grape Cherry",
      "stock": true,
-     "qty": 0
+     "qty": 1
     },
     {
      "name": "Blue Razz Cherry",
-     "stock": true
+     "stock": true,
+     "qty": 1
     },
     {
      "name": "Cola",
